@@ -4,6 +4,7 @@ import { SelectControl } from "@/components/ui/SelectControl";
 import Surface from "@/components/ui/Surface";
 
 import { NativeButton } from "@/components/ui/NativeButton";
+import { Checkbox } from "@/components/ui";
 
 
 import ResourceList from "@/components/ui/ResourceList";
@@ -144,6 +145,8 @@ export default function UsersClient({
         uid: number | null;
         value: string;
         loading: boolean;
+        requirePasswordChange?: boolean;
+        initialRequirePasswordChange?: boolean;
     }>({ type: null, uid: null, value: "", loading: false });
 
     // User Creation states
@@ -269,6 +272,16 @@ export default function UsersClient({
         setModal({ type, uid, value: preset, loading: false });
     };
 
+    const openPasswordModal = (user: UserObj) => {
+        const required = user.passwordChangeRequired === true;
+        setModal({ type: "password", uid: user.uid, value: "", loading: false, requirePasswordChange: required, initialRequirePasswordChange: required });
+    };
+
+    const passwordRequirementChanged = modal.type === "password" && modal.requirePasswordChange !== modal.initialRequirePasswordChange;
+    const canSubmitModal = modal.type === "password"
+        ? modal.value.trim().length > 0 || passwordRequirementChanged
+        : modal.value.trim().length > 0;
+
     const closeModal = () => setModal({ type: null, uid: null, value: "", loading: false });
 
     const submitModal = async () => {
@@ -283,7 +296,10 @@ export default function UsersClient({
             } else if (modal.type === "role") {
                 res = await updateUser(modal.uid, { role: modal.value });
             } else if (modal.type === "password") {
-                res = await updateUser(modal.uid, { password: modal.value });
+                res = await updateUser(modal.uid, {
+                    ...(modal.value ? { password: modal.value } : {}),
+                    passwordChangeRequired: modal.requirePasswordChange === true,
+                });
             } else if (modal.type === "username") {
                 res = await updateUser(modal.uid, {username: modal.value.trim()});
             } else if (modal.type === "apiKey") {
@@ -467,6 +483,11 @@ export default function UsersClient({
                           {u.username} <span className="text-gray-400 font-normal">(#{u.uid})</span>
                         </span>
                                                 {getUserRoleBadge(u.role as any, { size: "sm" })}
+                                                {u.passwordChangeRequired && (
+                                                    <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                                                        Password change pending
+                                                    </span>
+                                                )}
                                             </div>
                                             <div className={`text-xs text-gray-400 flex flex-wrap gap-2 items-center ${layoutMode === "compact" ? "mt-0" : "mt-1"}`}>
                                                 <span>Created: {formatDate(u.createdAt)}</span>
@@ -613,7 +634,7 @@ export default function UsersClient({
                                                     <FaKey />
                                                     Change API Key
                                                 </ActionButton>
-                                                <ActionButton onClick={() => openModal("password", u.uid, "")}>
+                                                <ActionButton onClick={() => openPasswordModal(u)}>
                                                     <RiLockPasswordLine />
                                                     Change password
                                                 </ActionButton>
@@ -724,6 +745,19 @@ export default function UsersClient({
                                     disabled={modal.loading}
                                 />
                             )}
+                            {modal.type === "password" && (
+                                <div className="mt-3 space-y-1.5">
+                                    <Checkbox
+                                        label="Require password change at next sign-in"
+                                        checked={modal.requirePasswordChange === true}
+                                        onChange={(checked) => setModal((m) => ({ ...m, requirePasswordChange: checked }))}
+                                        disabled={modal.loading}
+                                    />
+                                    <p className="text-[11px] text-gray-500">
+                                        Leave the password empty to only change this setting. The user can&apos;t use the app until they set a new password.
+                                    </p>
+                                </div>
+                            )}
                         </div>
 
                         <div className="mt-4 flex justify-end gap-2">
@@ -737,7 +771,7 @@ export default function UsersClient({
                             <NativeButton
                                 className="px-3 py-2 rounded-lg text-sm border-2 border-zinc-800 hover:border-zinc-700 bg-primary1 hover:bg-secondary text-white font-medium transition-all duration-200 disabled:opacity-50"
                                 onClick={submitModal}
-                                disabled={modal.loading || !modal.value.trim()}
+                                disabled={modal.loading || !canSubmitModal}
                             >
                                 {modal.loading ? "Working..." : modal.type === "delete" ? "Delete user" : modal.type === "apiKey" ? "Rotate key" : "Save"}
                             </NativeButton>

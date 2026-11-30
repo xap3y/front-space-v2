@@ -9,6 +9,7 @@ export interface UserObj {
     invitor?: UserInvitor;
     socials?: UserSocials;
     apiKey: string;
+    passwordChangeRequired?: boolean;
     stats: {
         totalUploads: number;
         pastesCreated: number;

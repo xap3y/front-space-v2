@@ -1,3 +1,11 @@
+28.11.2026 (1.11.2)
+
++ Přidaná stránka S3 storage v administraci: využití bucketů podle prefixů, růst, kontrola S3 proti databázi, největší objekty a zdraví S3 za 24 hodin
++ Přidaný návrh stránky S3 monitoringu do katalogu /design
++ Přidaná volba v /admin/users, která uživateli vynutí změnu hesla při příštím přihlášení, i bez nastavení nového hesla
++ Přidaná obrazovka pro nastavení nového hesla s potvrzením, bez které se uživatel nedostane do aplikace
+* Tlačítko přihlášení přes QR kód je aktivní až po dokončení CAPTCHA
+
 27.11.2026 (1.11.1)
 
 + Přidané interaktivní návrhy hover karet, profilového menu a akcí obrázku do katalogu /design

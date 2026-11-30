@@ -304,6 +304,7 @@ export async function updateUser(
         role?: string;
         password?: string;
         username?: string;
+        passwordChangeRequired?: boolean;
     }
 ): Promise<DefaultResponse> {
     console.log("Calling updateUser for uid: " + uid);

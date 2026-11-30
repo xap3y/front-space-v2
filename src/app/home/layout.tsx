@@ -9,6 +9,7 @@ import {IoMailOutline} from "react-icons/io5";
 import {PiLinkSimpleBold} from "react-icons/pi";
 import { FiTool } from "react-icons/fi";
 import {MdFolderZip, MdPhotoLibrary} from "react-icons/md";
+import PasswordChangeGate from "@/components/PasswordChangeGate";
 
 export default function HomeLayout({
                                         children,
@@ -21,6 +22,7 @@ export default function HomeLayout({
     return (
             <>
                 <PageProvider>
+                    <PasswordChangeGate />
                     <main className="min-h-screen max-h-screen overflow-x-hidden">
                         <div className="xl:flex">
                             <SidebarComp sidebar={[

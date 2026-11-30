@@ -8,7 +8,7 @@ import LoadingPage from "@/components/LoadingPage";
 import {usePathname, useRouter} from "next/navigation";
 import {canAccessAdminPath, firstAdminPath} from "@/lib/permissions";
 import {FaDatabase, FaEnvelope, FaFileArchive, FaImage, FaLink, FaPaste, FaUserCog, FaUsers} from "react-icons/fa";
-import {MdDashboard, MdHistory, MdOutlineListAlt, MdSettings, MdSpeed} from "react-icons/md";
+import {MdDashboard, MdHistory, MdOutlineListAlt, MdSettings, MdSpeed, MdStorage} from "react-icons/md";
 
 type Props = {
     children: ReactNode;
@@ -31,6 +31,7 @@ export default function AdminShell({ children }: Props) {
             { title: "Invites", href: "/admin/invites", page: "invites", icon: <FaUserCog className="h-5 w-5" /> },
             { title: "System", href: "/admin/system", page: "system", icon: <MdSettings className="h-5 w-5" /> },
             { title: "Event monitoring", href: "/admin/monitoring", page: "monitoring", icon: <MdHistory className="h-5 w-5" /> },
+            { title: "S3 storage", href: "/admin/storage", page: "storage", icon: <MdStorage className="h-5 w-5" /> },
             { title: "Settings", href: "/admin/settings", page: "settings", icon: <MdSettings className="h-5 w-5" /> },
             { title: "Logs", href: "/admin/logs", page: "logs", icon: <MdHistory className="h-5 w-5" /> },
             { title: "Images", href: "/admin/images", page: "images", icon: <FaImage className="h-5 w-5" /> },

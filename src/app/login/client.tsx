@@ -339,6 +339,7 @@ export default function LoginPage() {
                                 className="min-h-10 w-64 px-4 py-2 text-sm font-semibold"
                                 icon={<FaQrcode aria-hidden="true" />}
                                 onClick={() => setShowQrLogin(true)}
+                                disabled={turnstileLoading || !caToken}
                             >
                                 Sign in with QR code
                             </HoverDiv>
