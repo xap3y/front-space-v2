@@ -1,3 +1,7 @@
+30.11.2026 (1.12.0)
+
++ Přidané nastavení externího FFmpeg API v globálních nastaveních: URL, zapnutí, záložní lokální FFmpeg a tlačítko Test API
+
 28.11.2026 (1.11.2)
 
 + Přidaná stránka S3 storage v administraci: využití bucketů podle prefixů, růst, kontrola S3 proti databázi, největší objekty a zdraví S3 za 24 hodin

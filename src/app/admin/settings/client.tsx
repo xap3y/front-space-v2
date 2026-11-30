@@ -4,7 +4,7 @@ import { Toggle } from "@/components/ui";
 
 
 import {useCallback, useEffect, useMemo, useState} from "react";
-import {FaBolt, FaPlus} from "react-icons/fa6";
+import {FaBolt, FaPlus, FaPlug} from "react-icons/fa6";
 import {MdSettings} from "react-icons/md";
 import HoverDiv, {DeleteButton, SaveButton} from "@/components/HoverDiv";
 import MainStringInput from "@/components/MainStringInput";
@@ -23,7 +23,12 @@ type SettingPreset = Record<BooleanSettingKey, boolean> & {
     active: boolean;
     videoConversionMaxSizeMb: number;
     videoConversionMaxConcurrent: number;
+    ffmpegApiEnabled: boolean;
+    ffmpegApiUrl: string | null;
+    ffmpegApiFallbackLocal: boolean;
 };
+
+type FfmpegApiHealth = {ok: boolean; status: number; latencyMs: number; message: string};
 
 const settingRows: Array<{key: BooleanSettingKey; title: string; description: string; child?: boolean}> = [
     {key: "videoConversionEnabled", title: "Enable H.264 video conversion", description: "Allow optional conversion of MP4 uploads and existing videos. Failed conversions keep the original."},
@@ -59,6 +64,8 @@ export default function SettingsClient() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [testingApi, setTestingApi] = useState(false);
+    const [apiHealth, setApiHealth] = useState<FfmpegApiHealth | null>(null);
 
     const selected = useMemo(
         () => presets.find(preset => preset.id === selectedId) ?? presets[0] ?? null,
@@ -98,13 +105,29 @@ export default function SettingsClient() {
 
     useEffect(() => {
         setDraft(selected ? {...selected} : null);
+        setApiHealth(null);
     }, [selected]);
+
+    const testFfmpegApi = async () => {
+        if (!draft?.ffmpegApiUrl?.trim()) {
+            errorToast("Enter the FFmpeg API URL first", 2500);
+            return;
+        }
+        try {
+            setTestingApi(true);
+            setApiHealth(await request<FfmpegApiHealth>("/v1/admin/settings/ffmpeg-api/test", "POST", {url: draft.ffmpegApiUrl}));
+        } catch (exception) {
+            setApiHealth({ok: false, status: 0, latencyMs: 0, message: exception instanceof Error ? exception.message : "Test failed"});
+        } finally {
+            setTestingApi(false);
+        }
+    };
 
     const savePreset = async () => {
         if (!draft) return;
         try {
             setSaving(true);
-            const updated = await request<SettingPreset>(`/v1/admin/settings/${draft.id}`, "PUT", draft);
+            const updated = await request<SettingPreset>(`/v1/admin/settings/${draft.id}`, "PUT", {...draft, ffmpegApiUrl: draft.ffmpegApiUrl ?? ""});
             setPresets(current => current.map(preset => preset.id === updated.id ? updated : preset));
             setDraft({...updated});
             okToast("Preset saved", 1800);
@@ -224,6 +247,49 @@ export default function SettingsClient() {
                                         } : current)}
                                     />
                                     <p className="text-[10px] text-zinc-500">Shared across uploads, gallery and file packs. Default: 1.</p>
+                                </div>
+                            </div>
+                            <div className="space-y-4 p-4">
+                                <div className="flex items-center justify-between gap-4">
+                                    <div>
+                                        <p className="text-sm font-semibold text-gray-100">Convert videos with the FFmpeg API</p>
+                                        <p className="mt-1 text-xs leading-5 text-gray-500">Send H.264 conversions to an external FFmpeg job API instead of the FFmpeg binary on this server. Inspection still runs locally.</p>
+                                    </div>
+                                    <SettingSwitch enabled={draft.ffmpegApiEnabled} disabled={saving} onChange={enabled => setDraft(current => current ? {...current, ffmpegApiEnabled: enabled} : current)}/>
+                                </div>
+                                <div className="space-y-2">
+                                    <label htmlFor="ffmpeg-api-url" className="text-xs text-zinc-300">FFmpeg API URL</label>
+                                    <div className="flex flex-col gap-2 sm:flex-row">
+                                        <MainStringInput
+                                            id="ffmpeg-api-url"
+                                            type="url"
+                                            value={draft.ffmpegApiUrl ?? ""}
+                                            placeholder="https://ffmpeg.example.com:5449"
+                                            maxLength={500}
+                                            disabled={saving}
+                                            className="min-w-0 flex-1"
+                                            onChange={(value) => {
+                                                setApiHealth(null);
+                                                setDraft((current) => current ? {...current, ffmpegApiUrl: value} : current);
+                                            }}
+                                        />
+                                        <HoverDiv type="INFO" icon={<FaPlug/>} disabled={saving || testingApi || !draft.ffmpegApiUrl?.trim()} onClick={testFfmpegApi} className="shrink-0 px-3 py-2 text-xs font-semibold">
+                                            {testingApi ? "Testing…" : "Test API"}
+                                        </HoverDiv>
+                                    </div>
+                                    <p className="text-[10px] text-zinc-500">Test API sends one request to /health and waits at most 5 seconds for a connection. It doesn&apos;t start a conversion.</p>
+                                    {apiHealth ? (
+                                        <p role="status" className={`rounded-lg border px-3 py-2 text-xs ${apiHealth.ok ? "border-emerald-500/25 bg-emerald-500/[.07] text-emerald-300" : "border-red-500/25 bg-red-500/[.07] text-red-300"}`}>
+                                            {apiHealth.ok ? "Reachable" : "Not reachable"} · {apiHealth.message}{apiHealth.latencyMs > 0 ? ` · ${apiHealth.latencyMs} ms` : ""}
+                                        </p>
+                                    ) : null}
+                                </div>
+                                <div className="flex items-center justify-between gap-4">
+                                    <div>
+                                        <p className="text-sm font-semibold text-gray-100">Fall back to local FFmpeg</p>
+                                        <p className="mt-1 text-xs leading-5 text-gray-500">When the API can&apos;t be reached or returns an error, convert on this server instead of failing the job.</p>
+                                    </div>
+                                    <SettingSwitch enabled={draft.ffmpegApiFallbackLocal} disabled={saving || !draft.ffmpegApiEnabled} onChange={enabled => setDraft(current => current ? {...current, ffmpegApiFallbackLocal: enabled} : current)}/>
                                 </div>
                             </div>
                         </div>
