@@ -5,9 +5,9 @@ import supportedLocales, { getDefaultLocale } from "@/lib/core";
 import { validateUserAgent } from "@/lib/uaValidator";
 import {canAccessAdminPath, firstAdminPath} from "@/lib/permissions";
 import {getApiUrl} from "@/lib/core";
+import {pendingSecurityPath} from "@/lib/securitySetup";
 
 const PROTECTED_ROUTES = ["/home", "/admin"] as const;
-const PASSWORD_CHANGE_PATH = "/login/change-password";
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 function isProtectedRoute(pathname: string): boolean {
@@ -62,8 +62,9 @@ async function authMiddleware(req: NextRequest, res: NextResponse) {
         return NextResponse.redirect(new URL("/login", req.url));
     }
 
-    if (user.passwordChangeRequired) {
-        return NextResponse.redirect(new URL(PASSWORD_CHANGE_PATH, req.url));
+    const pendingSecurity = pendingSecurityPath(user);
+    if (pendingSecurity) {
+        return NextResponse.redirect(new URL(pendingSecurity, req.url));
     }
 
     if (path === "/admin" || path.startsWith("/admin/")) {
@@ -77,8 +78,9 @@ async function authMiddleware(req: NextRequest, res: NextResponse) {
             if (!currentUser) {
                 return NextResponse.redirect(new URL("/login", req.url));
             }
-            if (currentUser.passwordChangeRequired) {
-                return NextResponse.redirect(new URL(PASSWORD_CHANGE_PATH, req.url));
+            const currentPendingSecurity = pendingSecurityPath(currentUser);
+            if (currentPendingSecurity) {
+                return NextResponse.redirect(new URL(currentPendingSecurity, req.url));
             }
             if (!canAccessAdminPath(currentUser, path)) {
                 return NextResponse.redirect(new URL(firstAdminPath(currentUser) ?? "/home/dashboard", req.url));

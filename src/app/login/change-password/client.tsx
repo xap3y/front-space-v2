@@ -1,30 +1,16 @@
 "use client";
 
 import {FormEvent, useEffect, useState} from "react";
-import {setCookie} from "cookies-next/client";
 import {RiLockPasswordLine} from "react-icons/ri";
 import MainStringInput from "@/components/MainStringInput";
 import {NativeButton} from "@/components/ui/NativeButton";
 import {useUser} from "@/hooks/useUser";
 import {getApiUrl} from "@/lib/core";
-import {encrypt} from "@/lib/crypto";
 import {errorToast, okToast} from "@/lib/client";
-import type {UserObj} from "@/types/user";
+import {refreshLoginCookie} from "@/lib/loginCookie";
+import {pendingSecurityPath} from "@/lib/securitySetup";
 
 const MIN_PASSWORD_LENGTH = 5;
-
-async function refreshLoginCookie() {
-    const response = await fetch(getApiUrl() + "/v1/auth/me", {credentials: "include", cache: "no-store"});
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !data || data.error) return;
-    const token = await encrypt(JSON.stringify(data.message as UserObj));
-    setCookie("auth_token", token, {
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 7,
-    });
-}
 
 export default function RequiredPasswordChange() {
     const {user, loadingUser} = useUser();
@@ -36,7 +22,7 @@ export default function RequiredPasswordChange() {
         if (loadingUser) return;
         if (!user) window.location.replace("/login");
         // The login cookie may still carry an old requirement, so refresh it before leaving.
-        else if (!user.passwordChangeRequired) void refreshLoginCookie().finally(() => window.location.replace("/home/dashboard"));
+        else if (!user.passwordChangeRequired) void refreshLoginCookie().finally(() => window.location.replace(pendingSecurityPath(user) ?? "/home/dashboard"));
     }, [user, loadingUser]);
 
     const tooShort = password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
@@ -59,9 +45,10 @@ export default function RequiredPasswordChange() {
                 errorToast(data?.message || "Could not change password");
                 return;
             }
-            await refreshLoginCookie();
+            const refreshed = await refreshLoginCookie();
             okToast("Password changed successfully");
-            window.location.assign("/home/dashboard");
+            // Continue to a required 2FA setup when the administrator asked for both.
+            window.location.assign(pendingSecurityPath(refreshed) ?? "/home/dashboard");
         } catch {
             errorToast("Could not change password");
         } finally {

@@ -147,6 +147,8 @@ export default function UsersClient({
         loading: boolean;
         requirePasswordChange?: boolean;
         initialRequirePasswordChange?: boolean;
+        requireTwoFactorSetup?: boolean;
+        initialRequireTwoFactorSetup?: boolean;
     }>({ type: null, uid: null, value: "", loading: false });
 
     // User Creation states
@@ -274,13 +276,22 @@ export default function UsersClient({
 
     const openPasswordModal = (user: UserObj) => {
         const required = user.passwordChangeRequired === true;
-        setModal({ type: "password", uid: user.uid, value: "", loading: false, requirePasswordChange: required, initialRequirePasswordChange: required });
+        const twoFactorRequired = user.twoFactorSetupRequired === true;
+        setModal({
+            type: "password", uid: user.uid, value: "", loading: false,
+            requirePasswordChange: required, initialRequirePasswordChange: required,
+            requireTwoFactorSetup: twoFactorRequired, initialRequireTwoFactorSetup: twoFactorRequired,
+        });
     };
 
-    const passwordRequirementChanged = modal.type === "password" && modal.requirePasswordChange !== modal.initialRequirePasswordChange;
+    const requirementsChanged = modal.type === "password" && (
+        modal.requirePasswordChange !== modal.initialRequirePasswordChange
+        || modal.requireTwoFactorSetup !== modal.initialRequireTwoFactorSetup
+    );
     const canSubmitModal = modal.type === "password"
-        ? modal.value.trim().length > 0 || passwordRequirementChanged
+        ? modal.value.trim().length > 0 || requirementsChanged
         : modal.value.trim().length > 0;
+    const modalUserHasTwoFactor = modal.uid !== null && twoFactorEnabled[modal.uid] === true;
 
     const closeModal = () => setModal({ type: null, uid: null, value: "", loading: false });
 
@@ -299,6 +310,7 @@ export default function UsersClient({
                 res = await updateUser(modal.uid, {
                     ...(modal.value ? { password: modal.value } : {}),
                     passwordChangeRequired: modal.requirePasswordChange === true,
+                    twoFactorSetupRequired: modal.requireTwoFactorSetup === true,
                 });
             } else if (modal.type === "username") {
                 res = await updateUser(modal.uid, {username: modal.value.trim()});
@@ -488,6 +500,11 @@ export default function UsersClient({
                                                         Password change pending
                                                     </span>
                                                 )}
+                                                {u.twoFactorSetupRequired && (
+                                                    <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                                                        2FA setup pending
+                                                    </span>
+                                                )}
                                             </div>
                                             <div className={`text-xs text-gray-400 flex flex-wrap gap-2 items-center ${layoutMode === "compact" ? "mt-0" : "mt-1"}`}>
                                                 <span>Created: {formatDate(u.createdAt)}</span>
@@ -636,7 +653,7 @@ export default function UsersClient({
                                                 </ActionButton>
                                                 <ActionButton onClick={() => openPasswordModal(u)}>
                                                     <RiLockPasswordLine />
-                                                    Change password
+                                                    Password &amp; security
                                                 </ActionButton>
                                                 {twoFactorEnabled[u.uid] === true && (
                                                     <ActionButton variant="danger" onClick={() => handleRemoveTwoFactor(u.uid, u.username)}>
@@ -697,7 +714,7 @@ export default function UsersClient({
                                         : modal.type === "username"
                                             ? "Rename user"
                                             : modal.type === "password"
-                                                ? "Change password"
+                                                ? "Password & security"
                                                 : "Change role"}
                             </h2>
                             <NativeButton
@@ -753,8 +770,14 @@ export default function UsersClient({
                                         onChange={(checked) => setModal((m) => ({ ...m, requirePasswordChange: checked }))}
                                         disabled={modal.loading}
                                     />
+                                    <Checkbox
+                                        label={modalUserHasTwoFactor ? "Require 2FA setup (already enabled)" : "Require 2FA setup at next sign-in"}
+                                        checked={modal.requireTwoFactorSetup === true && !modalUserHasTwoFactor}
+                                        onChange={(checked) => setModal((m) => ({ ...m, requireTwoFactorSetup: checked }))}
+                                        disabled={modal.loading || modalUserHasTwoFactor}
+                                    />
                                     <p className="text-[11px] text-gray-500">
-                                        Leave the password empty to only change this setting. The user can&apos;t use the app until they set a new password.
+                                        Leave the password empty to only change these settings. The user can&apos;t use the app until they finish every required step.
                                     </p>
                                 </div>
                             )}

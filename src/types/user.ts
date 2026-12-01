@@ -10,6 +10,7 @@ export interface UserObj {
     socials?: UserSocials;
     apiKey: string;
     passwordChangeRequired?: boolean;
+    twoFactorSetupRequired?: boolean;
     stats: {
         totalUploads: number;
         pastesCreated: number;

@@ -1,3 +1,9 @@
+01.12.2026 (1.13.0)
+
++ Přidaná volba v /admin/users, která uživateli vynutí nastavení 2FA při příštím přihlášení, samostatně i spolu s vynucenou změnou hesla
++ Přidaná obrazovka pro povinné nastavení 2FA s QR kódem, ověřením kódu a uložením záložních kódů
+~ Okno Change password v /admin/users se jmenuje Password & security a zobrazuje štítek 2FA setup pending
+
 30.11.2026 (1.12.0)
 
 + Přidané nastavení externího FFmpeg API v globálních nastaveních: URL, zapnutí, záložní lokální FFmpeg a tlačítko Test API

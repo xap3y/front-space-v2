@@ -305,6 +305,7 @@ export async function updateUser(
         password?: string;
         username?: string;
         passwordChangeRequired?: boolean;
+        twoFactorSetupRequired?: boolean;
     }
 ): Promise<DefaultResponse> {
     console.log("Calling updateUser for uid: " + uid);
