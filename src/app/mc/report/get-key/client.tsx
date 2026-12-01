@@ -4,7 +4,7 @@ import Surface from "@/components/ui/Surface";
 import { NativeButton } from "@/components/ui/NativeButton";
 
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import LoadingPage from "@/components/LoadingPage";
 import { errorToast, okToast } from "@/lib/client";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
@@ -120,6 +120,7 @@ export default function ReportGetApiKey() {
         }, TTL_MS + 250);
     }
 
+    const submitLock = useRef(false);
     async function onSubmit(e: React.FormEvent) {
         e.preventDefault();
 
@@ -128,6 +129,8 @@ export default function ReportGetApiKey() {
 
         if (email.trim() && !isValidEmail(email)) return errorToast("Invalid email address");
 
+        if (submitLock.current) return;
+        submitLock.current = true;
         setGenerating(true);
 
         try {
@@ -170,6 +173,7 @@ export default function ReportGetApiKey() {
             console.error(err);
             errorToast("Something went wrong");
         } finally {
+            submitLock.current = false;
             setGenerating(false);
         }
     }

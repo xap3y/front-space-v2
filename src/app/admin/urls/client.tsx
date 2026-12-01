@@ -9,7 +9,7 @@ import { NativeButton, NativeDeleteButton } from "@/components/ui/NativeButton";
 import ResourceList from "@/components/ui/ResourceList";
 import Pagination from "@/components/ui/Pagination";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePage } from "@/context/PageContext";
 import { getAdminUrls } from "@/lib/apiGetters";
 import { ShortUrlDto } from "@/types/url";
@@ -155,8 +155,11 @@ export default function UrlsClient({ users }: UrlsClientProps) {
         }
     }, [page, pageSize, timeFilterMode, fromDate, fromTime, toDate, toTime, exactDate, dayDate, dayStartTime, dayEndTime, includedUsers, excludedUsers, uniqueId, minVisits, maxUses, expiredFilter]);
 
+    const creatingUrlRef = useRef(false);
+
     const handleUrlSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (creatingUrlRef.current) return;
         if (!originalUrl.trim()) {
             errorToast("Original URL is required!");
             return;
@@ -170,6 +173,7 @@ export default function UrlsClient({ users }: UrlsClientProps) {
             return;
         }
 
+        creatingUrlRef.current = true;
         setCreatingUrl(true);
         try {
             const result = await createShortUrl(originalUrl.trim(), user.apiKey, customUid.trim() ? customUid.trim() : null);
@@ -185,6 +189,7 @@ export default function UrlsClient({ users }: UrlsClientProps) {
         } catch (err: any) {
             errorToast(err?.message || "URL shortening failed");
         } finally {
+            creatingUrlRef.current = false;
             setCreatingUrl(false);
         }
     };

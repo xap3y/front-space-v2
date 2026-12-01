@@ -5,7 +5,7 @@ import { NativeButton } from "@/components/ui/NativeButton";
 
 
 import {useApiStatusStore} from "@/lib/stores/apiStatusStore";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {useRouter} from "next/navigation";
 import {useTurnstile} from "react-turnstile";
 import {useTranslation} from "@/hooks/useTranslation";
@@ -32,6 +32,8 @@ export default function TranscriptsLoginPage() {
     const [error, setError] = useState("");
     const router = useRouter();
     const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
+    const submitLock = useRef(false);
     const [isFocused, setIsFocused] = useState(false);
     const [turnstileLoading, setTurnStileLoading] = useState(true);
     const [caToken, setCaToken] = useState("");
@@ -78,6 +80,9 @@ export default function TranscriptsLoginPage() {
         else if (!caToken || caToken == "") {
             return errorToast('Please complete the CAPTCHA');
         }
+        if (submitLock.current) return;
+        submitLock.current = true;
+        setSubmitting(true);
 
         const toastId = toast.info("Logging in...", {
             isLoading: true
@@ -128,6 +133,9 @@ export default function TranscriptsLoginPage() {
         } catch (e) {
             console.error(e);
             toast.update(toastId, { render: "Login failed!", type: "error", isLoading: false, autoClose: 3000, closeOnClick: true})
+        } finally {
+            submitLock.current = false;
+            setSubmitting(false);
         }
     };
 
@@ -269,7 +277,7 @@ export default function TranscriptsLoginPage() {
                                 <NativeButton
                                     className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white transform duration-300 transition-all hover:to-blue-600 bg-telegram2 hover:bg-telegram-brighter focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
                                     type="submit"
-                                    disabled={!username || !password || !caToken || turnstileLoading || loading || !isNameValid || !isPassValid}
+                                    disabled={!username || !password || !caToken || turnstileLoading || loading || submitting || !isNameValid || !isPassValid}
                                 >
                                     {lang.pages.login.button_text}
                                 </NativeButton>

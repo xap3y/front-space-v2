@@ -9,7 +9,7 @@ import { NativeButton, NativeDeleteButton } from "@/components/ui/NativeButton";
 import ResourceList from "@/components/ui/ResourceList";
 import Pagination from "@/components/ui/Pagination";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePage } from "@/context/PageContext";
 import { getAdminImages, migrateAdminImage } from "@/lib/apiGetters";
 import { UploadedImage } from "@/types/image";
@@ -181,8 +181,11 @@ export default function ImagesClient({ users }: ImagesClientProps) {
         }
     }, [page, pageSize, timeFilterMode, fromDate, fromTime, toDate, toTime, exactDate, dayDate, dayStartTime, dayEndTime, includedUsers, excludedUsers, uniqueId, selectedFormats, storageFilter]);
 
+    const uploadingRef = useRef(false);
+
     const handleUploadSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (uploadingRef.current) return;
         if (!uploadFile) {
             errorToast("Please select a file!");
             return;
@@ -200,6 +203,7 @@ export default function ImagesClient({ users }: ImagesClientProps) {
             return;
         }
 
+        uploadingRef.current = true;
         setUploadingState(true);
         setUploadProgress(0);
 
@@ -246,6 +250,7 @@ export default function ImagesClient({ users }: ImagesClientProps) {
         } catch (err: any) {
             errorToast(err?.message || "Upload failed");
         } finally {
+            uploadingRef.current = false;
             setUploadingState(false);
         }
     };

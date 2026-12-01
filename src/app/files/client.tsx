@@ -89,6 +89,7 @@ export function FilesPageClient() {
     const [uploadItems, setUploadItems] = useState<UploadItem[]>([]);
     const [fileName, setFileName] = useState<string>("");
     const [uploading, setUploading] = useState(false);
+    const uploadingRef = useRef(false);
     const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
     const [registrationError, setRegistrationError] = useState<string | null>(null);
     const [packId, setPackId] = useState<string | null>(null);
@@ -540,6 +541,19 @@ export function FilesPageClient() {
     };
 
     const handleUpload = async () => {
+        // Ref guard: state update is async, a fast second click would still see uploading=false.
+        if (uploadingRef.current) return;
+        uploadingRef.current = true;
+        setUploading(true);
+        try {
+            await runUpload();
+        } finally {
+            uploadingRef.current = false;
+            setUploading(false);
+        }
+    };
+
+    const runUpload = async () => {
         const pendingItems = uploadItems.filter(i => i.status === "pending");
 
         if (pendingItems.length === 0) {
@@ -568,7 +582,6 @@ export function FilesPageClient() {
             return;
         }
 
-        setUploading(true);
         const successfullyUploaded: UploadedFile[] = [];
 
         for (const item of pendingItems) {
@@ -591,7 +604,6 @@ export function FilesPageClient() {
         } else {
             errorToast("No files successfully uploaded to register.");
         }
-        setUploading(false);
     };
 
     const copyToClipboard = (text: string) => {

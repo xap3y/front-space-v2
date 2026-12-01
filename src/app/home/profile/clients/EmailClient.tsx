@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {FaEnvelope, FaXmark} from "react-icons/fa6";
 import MainStringInput from "@/components/MainStringInput";
 import HoverDiv from "@/components/HoverDiv";
@@ -47,8 +47,11 @@ export default function EmailClient({apiKey, currentEmail}: {apiKey: string; cur
             .catch(() => setTwoFactorEnabled(false));
     }, [apiKey]);
 
+    const submitLock = useRef(false);
     const submit = async () => {
+        if (submitLock.current) return;
         if (!isValidEmail(email)) return errorToast("Enter a valid email address");
+        submitLock.current = true;
         setBusy(true);
         try {
             const response = await fetch(getApiUrl() + "/v1/user/me/email", {
@@ -69,6 +72,7 @@ export default function EmailClient({apiKey, currentEmail}: {apiKey: string; cur
         } catch (error) {
             errorToast(error instanceof Error ? error.message : "Could not change email address");
         } finally {
+            submitLock.current = false;
             setBusy(false);
         }
     };

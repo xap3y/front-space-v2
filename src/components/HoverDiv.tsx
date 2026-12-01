@@ -1,8 +1,32 @@
 "use client";
 
-import React, {forwardRef} from "react";
+import React, {forwardRef, useRef, useState} from "react";
 import {FaCircleExclamation, FaFloppyDisk, FaSpinner, FaTrashCan} from "react-icons/fa6";
 import styles from "./ui/ui.module.css";
+
+/**
+ * Locks a button while its click handler's Promise is pending, so slow backend calls
+ * cannot be triggered twice. Synchronous handlers are unaffected.
+ */
+export function usePendingClick<E extends React.SyntheticEvent>(handler: ((event: E) => unknown) | undefined) {
+    const pendingRef = useRef(false);
+    const [pending, setPending] = useState(false);
+
+    const onClick = (event: E) => {
+        // Ref check: state is not updated yet when a second click lands in the same tick.
+        if (pendingRef.current) { event.preventDefault(); event.stopPropagation(); return; }
+        const result = handler?.(event);
+        if (!(result instanceof Promise)) return;
+        pendingRef.current = true;
+        setPending(true);
+        result.catch(() => undefined).finally(() => {
+            pendingRef.current = false;
+            setPending(false);
+        });
+    };
+
+    return {pending, onClick};
+}
 
 export interface HoverButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: "primary" | "secondary" | "save" | "delete" | "warning" | "ghost";
@@ -10,13 +34,17 @@ export interface HoverButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
 
 /** Native alternative to HoverDiv for submit buttons and existing native handlers. */
 export const HoverButton = forwardRef<HTMLButtonElement, HoverButtonProps>(function HoverButton(
-    { variant = "secondary", className, children, ...props },
+    { variant = "secondary", className, children, onClick, disabled, ...props },
     ref,
 ) {
+    const click = usePendingClick(onClick);
     return (
         <button
             {...props}
             ref={ref}
+            disabled={disabled || click.pending}
+            aria-busy={click.pending || props["aria-busy"] || undefined}
+            onClick={click.onClick}
             data-variant={variant}
             className={[styles.action, styles.nativeButton, className].filter(Boolean).join(" ")}
         >
@@ -55,7 +83,7 @@ const HoverDiv = forwardRef<HTMLDivElement, HoverDivProps>(
     (
         {
             children,
-            disabled,
+            disabled: disabledProp,
             className,
             inputClassName,
             type = "INFO",
@@ -72,6 +100,8 @@ const HoverDiv = forwardRef<HTMLDivElement, HoverDivProps>(
         ref
     ) => {
         const scheme = schemes[type];
+        const click = usePendingClick(onClick);
+        const disabled = disabledProp || click.pending;
         return (
             <div
                 {...rest}
@@ -79,6 +109,7 @@ const HoverDiv = forwardRef<HTMLDivElement, HoverDivProps>(
                 role={role ?? "button"}
                 tabIndex={disabled ? -1 : (tabIndex ?? 0)}
                 aria-disabled={disabled || undefined}
+                aria-busy={click.pending || rest["aria-busy"] || undefined}
                 className={cx(
                     "inline-flex items-center justify-center gap-2 rounded border outline-none",
                     disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
@@ -93,7 +124,7 @@ const HoverDiv = forwardRef<HTMLDivElement, HoverDivProps>(
                 style={{...style, backgroundColor: bg ?? style?.backgroundColor, color: text ?? style?.color}}
                 onClick={(event) => {
                     if (disabled) { event.preventDefault(); event.stopPropagation(); return; }
-                    onClick?.(event);
+                    click.onClick(event);
                 }}
                 onKeyDown={(event) => {
                     if (!disabled && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); event.currentTarget.click(); }

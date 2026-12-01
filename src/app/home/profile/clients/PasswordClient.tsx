@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {FaKey, FaLock, FaXmark} from "react-icons/fa6";
 import MainStringInput from "@/components/MainStringInput";
 import HoverDiv from "@/components/HoverDiv";
@@ -78,7 +78,9 @@ export default function PasswordClient({apiKey}: {apiKey: string}) {
             .catch(() => setTwoFactorEnabled(false));
     }, [apiKey]);
 
+    const submitLock = useRef(false);
     const submit = async () => {
+        if (submitLock.current) return;
         if (newPassword.length < 5) {
             errorToast("New password must be at least 5 characters");
             return;
@@ -89,6 +91,7 @@ export default function PasswordClient({apiKey}: {apiKey: string}) {
             return;
         }
 
+        submitLock.current = true;
         setBusy(true);
 
         try {
@@ -118,6 +121,7 @@ export default function PasswordClient({apiKey}: {apiKey: string}) {
                 error instanceof Error ? error.message : "Could not change password",
             );
         } finally {
+            submitLock.current = false;
             setBusy(false);
         }
     };

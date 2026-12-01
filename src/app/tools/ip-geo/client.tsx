@@ -27,7 +27,7 @@ export default function IpGeoClient() {
     const requestId = useRef(0);
 
     const lookup = async () => {
-        if (!ip.trim() || !user?.apiKey) return;
+        if (!ip.trim() || !user?.apiKey || loading) return;
         const currentRequest = ++requestId.current;
         setError("");
         setCards(providers.map(([id, name]) => ({id, name, status: "loading"})));
@@ -62,7 +62,7 @@ export default function IpGeoClient() {
             <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Public IPv4 or IPv6 address</label>
             <div className="flex flex-col gap-2 sm:flex-row">
                 <MainStringInput type="text" value={ip} onChange={setIp} onKeyDown={event => {if (event.key === "Enter") void lookup();}} placeholder="8.8.8.8" className="min-w-0 flex-1 rounded-lg border-zinc-800 bg-black/25" inputClassName="py-2.5 font-mono text-sm"/>
-                <HoverDiv type="INFO" icon={loading ? <FaArrowRotateRight className="animate-spin"/> : <FaMagnifyingGlass/>} onClick={lookup} disabled={!ip.trim()} className="px-5 py-2.5 text-sm font-semibold">{loading ? "Checking 9 sources…" : "Locate IP"}</HoverDiv>
+                <HoverDiv type="INFO" icon={loading ? <FaArrowRotateRight className="animate-spin"/> : <FaMagnifyingGlass/>} onClick={lookup} disabled={!ip.trim() || loading} className="px-5 py-2.5 text-sm font-semibold">{loading ? "Checking 9 sources…" : "Locate IP"}</HoverDiv>
             </div>
             <p className="mt-2 text-[10px] leading-4 text-zinc-600">Only public IP addresses are accepted. The address is sent to the listed geolocation providers to obtain their results.</p>
         </Surface>

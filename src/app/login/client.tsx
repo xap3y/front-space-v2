@@ -4,7 +4,7 @@ import Surface from "@/components/ui/Surface";
 import { NativeButton } from "@/components/ui/NativeButton";
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { setCookie } from "cookies-next/client";
 import { encrypt } from "@/lib/crypto";
 import { useRouter } from "next/navigation";
@@ -57,6 +57,8 @@ export default function LoginPage() {
     const [twoFactorCode, setTwoFactorCode] = useState("");
     const [verifyingTwoFactor, setVerifyingTwoFactor] = useState(false);
     const [showQrLogin, setShowQrLogin] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const submitLock = useRef(false);
     const turnstile = useTurnstile();
 
     const lang = useTranslation();
@@ -190,6 +192,9 @@ export default function LoginPage() {
         } else if (!caToken || caToken == "") {
             return errorToast('Please complete the CAPTCHA');
         }
+        if (submitLock.current) return;
+        submitLock.current = true;
+        setSubmitting(true);
 
         const toastId = toast.info("Logging in...", {
             isLoading: true
@@ -243,12 +248,16 @@ export default function LoginPage() {
         } catch (e) {
             console.error(e);
             toast.update(toastId, { render: "Login failed!", type: "error", isLoading: false, autoClose: 3000, closeOnClick: true})
+        } finally {
+            submitLock.current = false;
+            setSubmitting(false);
         }
     };
 
     const handleTwoFactorSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!twoFactorCode.trim()) return;
+        if (!twoFactorCode.trim() || submitLock.current) return;
+        submitLock.current = true;
         setVerifyingTwoFactor(true);
         const toastId = toast.loading("Verifying code…");
         try {
@@ -264,7 +273,7 @@ export default function LoginPage() {
             setTimeout(finishLogin, 400);
         } catch (err) {
             toast.update(toastId, {render: err instanceof Error ? err.message : "2FA verification failed", type: "error", isLoading: false, autoClose: 2200});
-        } finally { setVerifyingTwoFactor(false); }
+        } finally { submitLock.current = false; setVerifyingTwoFactor(false); }
     };
 
     if (loading || loadingUser || !isApiUp || user) {
@@ -468,7 +477,7 @@ export default function LoginPage() {
                                 <NativeButton
                                     className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-white text-black font-semibold text-sm transition-all duration-200 hover:bg-gray-100 hover:shadow-lg active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
                                     type="submit"
-                                    disabled={!email || (!password || password.length < 5) || !caToken || turnstileLoading || loading || !isValidEmail(email)}
+                                    disabled={!email || (!password || password.length < 5) || !caToken || turnstileLoading || loading || submitting || !isValidEmail(email)}
                                 >
                                     {lang.pages.login.button_text}
                                     <FaArrowRight size={14} />

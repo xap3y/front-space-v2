@@ -245,7 +245,7 @@ export default function MuniPdfClient() {
                         <HoverDiv
                             type="SAVE"
                             icon={<FaPlay/>}
-                            onClick={() => void downloadPdfs()}
+                            onClick={() => downloadPdfs()}
                             disabled={isDownloading}
                             className="w-full px-4 py-3 font-semibold sm:w-auto"
                         >

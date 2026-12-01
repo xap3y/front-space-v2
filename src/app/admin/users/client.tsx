@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui";
 import ResourceList from "@/components/ui/ResourceList";
 import Pagination from "@/components/ui/Pagination";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UserObj } from "@/types/user";
 import { getUserRoleBadge, infoToast, okToast, errorToast } from "@/lib/client";
@@ -343,13 +343,17 @@ export default function UsersClient({
     const toggleEmail = (uid: number) =>
         setEmailReveal((prev) => ({ ...prev, [uid]: !prev[uid] }));
 
+    const creatingUserRef = useRef(false);
+
     const handleCreateUserSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (creatingUserRef.current) return;
         if (!createUsername.trim() || !createEmail.trim() || !createPassword.trim()) {
             errorToast("Please fill all required fields!");
             return;
         }
 
+        creatingUserRef.current = true;
         setCreatingUser(true);
         try {
             const res = await createAdminUser({
@@ -373,6 +377,7 @@ export default function UsersClient({
         } catch (err: any) {
             errorToast(err?.message || "User creation failed");
         } finally {
+            creatingUserRef.current = false;
             setCreatingUser(false);
         }
     };

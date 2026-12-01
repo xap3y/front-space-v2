@@ -7,7 +7,7 @@ import { NativeButton, NativeDeleteButton } from "@/components/ui/NativeButton";
 import ResourceList from "@/components/ui/ResourceList";
 import Pagination from "@/components/ui/Pagination";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePage } from "@/context/PageContext";
 import { getAdminPastes } from "@/lib/apiGetters";
 import { PasteDto } from "@/types/paste";
@@ -137,8 +137,11 @@ export default function PastesClient({ users }: PastesClientProps) {
         }
     }, [page, pageSize, timeFilterMode, fromDate, fromTime, toDate, toTime, exactDate, dayDate, dayStartTime, dayEndTime, includedUsers, excludedUsers, uniqueId]);
 
+    const creatingPasteRef = useRef(false);
+
     const handlePasteSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (creatingPasteRef.current) return;
         if (!pasteContent.trim()) {
             errorToast("Paste content is required!");
             return;
@@ -148,6 +151,7 @@ export default function PastesClient({ users }: PastesClientProps) {
             return;
         }
 
+        creatingPasteRef.current = true;
         setCreatingPaste(true);
         try {
             const data = await createPaste(pasteTitle.trim() || "Untitled Paste", pasteContent, user.apiKey);
@@ -163,6 +167,7 @@ export default function PastesClient({ users }: PastesClientProps) {
         } catch (err: any) {
             errorToast(err?.message || "Paste creation failed");
         } finally {
+            creatingPasteRef.current = false;
             setCreatingPaste(false);
         }
     };

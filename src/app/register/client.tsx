@@ -5,7 +5,7 @@ import { NativeButton } from "@/components/ui/NativeButton";
 import { SelectionInput } from "@/components/ui/SelectionInput";
 
 
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {useRouter} from "next/navigation";
 import {useTranslation} from "@/hooks/useTranslation";
 import LoadingPage from "@/components/LoadingPage";
@@ -35,6 +35,8 @@ export default function RegisterPage() {
     const [inviteCode, setInviteCode] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
+    const submitLock = useRef(false);
     const { user, loadingUser } = useUser();
     const [agreed, setAgreed] = useState(false);
 
@@ -69,6 +71,9 @@ export default function RegisterPage() {
         else if (!email.includes('@')) {
             return errorToast('Invalid email');
         }
+        if (submitLock.current) return;
+        submitLock.current = true;
+        setSubmitting(true);
 
         const toastId = toast.info("Registering...", {
             isLoading: true
@@ -116,6 +121,9 @@ export default function RegisterPage() {
         } catch (e) {
             console.error(e);
             toast.update(toastId, { render: lang.pages.register.failed_alert, type: "error", isLoading: false, autoClose: 3000, closeOnClick: true})
+        } finally {
+            submitLock.current = false;
+            setSubmitting(false);
         }
     };
 
@@ -314,7 +322,7 @@ export default function RegisterPage() {
                                     <NativeButton
                                         className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-white text-black font-semibold text-sm transition-all duration-200 hover:bg-gray-100 hover:shadow-lg active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
                                         type="submit"
-                                        disabled={!isValidEmail(email) || password.length < 5 || !confirmPass || !agreed || !inviteCode}
+                                        disabled={!isValidEmail(email) || password.length < 5 || !confirmPass || !agreed || !inviteCode || submitting}
                                     >
                                         {lang.pages.register.button_text}
                                         <FaArrowRight size={14} />

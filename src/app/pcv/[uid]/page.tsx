@@ -429,6 +429,7 @@ export default function Page() {
     };
 
     const saveActiveEditor = async () => {
+        if (updatingToastRef.current) return;
         if (activeEditExpr && !activeExprValid) {
             return errorToast("Invalid duration expression.");
         }
@@ -456,6 +457,7 @@ export default function Page() {
     };
 
     const saveQueuedEditor = async () => {
+        if (updatingToastRef.current) return;
         if (!editingQueued || !queuedExprValid) return errorToast("Enter a valid duration adjustment.");
         const duration = tryParseDurationToSeconds(queuedEditExpr);
         if (!duration) return errorToast("Duration adjustment cannot be zero.");
@@ -559,7 +561,15 @@ export default function Page() {
         setNewModalOpen(true);
     };
 
+    const newModalLock = useRef(false);
     const saveNewModal = async () => {
+        // Enter in SlideOver calls onSave directly, bypassing the button's pending lock.
+        if (newModalLock.current) return;
+        newModalLock.current = true;
+        try { await saveNewModalRequest(); } finally { newModalLock.current = false; }
+    };
+
+    const saveNewModalRequest = async () => {
         if (!newModalType) return;
         // Validate fields by type
         if (newModalType === "VIP") {
@@ -1604,7 +1614,7 @@ export default function Page() {
                 open={!!editingActive}
                 onClose={() => setEditingActive(null)}
                 onSave={saveActiveEditor}
-                saveDisabled={!activeExprValid}
+                saveDisabled={!activeExprValid || hasUpdatingToast}
             >
                 <div className="space-y-4">
                     <div className="text-xs text-zinc-400">

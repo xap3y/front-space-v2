@@ -64,7 +64,7 @@ export default function RotateLinkButton({type, resourceId, user, onRotated, cla
             icon={pending ? <FaSpinner className="animate-spin" aria-hidden="true" /> : <FaArrowsRotate aria-hidden="true" />}
             onClick={(event) => {
                 event.stopPropagation();
-                void rotate();
+                return rotate();
             }}
         />
     );

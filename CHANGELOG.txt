@@ -1,3 +1,8 @@
+01.12.2026 (1.13.1)
+
+* Opravené dvojité nahrání souborů do balíčku při opakovaném kliknutí na tlačítko Upload
+* Tlačítka a formuláře se po odeslání ihned zablokují až do odpovědi serveru, aby nevznikaly duplicitní záznamy
+
 01.12.2026 (1.13.0)
 
 + Přidaná volba v /admin/users, která uživateli vynutí nastavení 2FA při příštím přihlášení, samostatně i spolu s vynucenou změnou hesla

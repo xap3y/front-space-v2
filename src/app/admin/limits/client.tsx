@@ -390,7 +390,7 @@ function RotationLimitsEditor({request, ready}: {
                         ))}
                     </fieldset>
                     <div className="mt-4 flex justify-end">
-                        <SaveButton disabled={saving} onClick={() => void save()} className="px-4 py-2.5 text-sm font-semibold">
+                        <SaveButton disabled={saving} onClick={save} className="px-4 py-2.5 text-sm font-semibold">
                             Save limits
                         </SaveButton>
                     </div>

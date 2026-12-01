@@ -5,7 +5,7 @@ import Surface from "@/components/ui/Surface";
 import { NativeButton } from "@/components/ui/NativeButton";
 
 
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {useDropzone} from "react-dropzone";
 import {useUser} from "@/hooks/useUser";
 import {useTranslation} from "@/hooks/useTranslation";
@@ -205,7 +205,7 @@ export default function ImageUploader() {
         setFile(null);
     };
 
-    const submit: () => void = async () => {
+    const submit = async () => {
         if (!file || !apiKey) {
             return errorToast("Please fill all required fields!", 2000)
         }
@@ -282,11 +282,26 @@ export default function ImageUploader() {
         okToast(lang.pages.portable_image.image_uploaded_alert);
 
         router.push(uploadedImg.urlSet.portalUrl)
+        return true;
     };
+
+    const submittingRef = useRef(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        submit();
+        if (submittingRef.current) return;
+        submittingRef.current = true;
+        setUploading(true);
+        let navigating = false;
+        try {
+            navigating = (await submit()) === true;
+        } finally {
+            // Stay disabled while navigating to the uploaded image.
+            if (!navigating) {
+                submittingRef.current = false;
+                setUploading(false);
+            }
+        }
     }
 
     useEffect(() => {

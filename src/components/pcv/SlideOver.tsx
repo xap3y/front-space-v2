@@ -21,13 +21,14 @@ export function SlideOver({
     title: React.ReactNode;
     open: boolean;
     onClose: () => void;
-    onSave?: () => void;
+    onSave?: () => unknown;
     saveLabel?: string;
     saveDisabled?: boolean;
     children: React.ReactNode;
     widthClass?: string;
 }) {
     const panelRef = useRef<HTMLDivElement | null>(null);
+    const saveRef = useRef<HTMLButtonElement | null>(null);
 
     // Focus the panel when opened so Enter works immediately
     useEffect(() => {
@@ -52,7 +53,8 @@ export function SlideOver({
         if (e.key === "Enter" && onSave && !saveDisabled) {
             e.preventDefault();
             e.stopPropagation();
-            onSave();
+            // Click the button so Enter shares its pending lock; a disabled button ignores click().
+            saveRef.current?.click();
         }
     };
 
@@ -111,6 +113,7 @@ export function SlideOver({
                     </NativeButton>
                     {onSave && (
                         <NativeButton data-active={saveDisabled}
+                            ref={saveRef}
                             onClick={onSave}
                             disabled={saveDisabled}
                             className={clsx(

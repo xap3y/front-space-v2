@@ -1,6 +1,6 @@
 "use client";
 
-import {useCallback, useEffect, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import {FaPlus, FaRotateRight} from "react-icons/fa6";
 import MainStringInput from "@/components/MainStringInput";
 import HoverDiv, {DeleteButton} from "@/components/HoverDiv";
@@ -28,6 +28,7 @@ export default function IpMapperSettings() {
     const [address, setAddress] = useState("");
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
+    const busyRef = useRef(false);
     const [error, setError] = useState("");
 
     const reload = useCallback(async () => {
@@ -47,9 +48,13 @@ export default function IpMapperSettings() {
     }, [reload]);
 
     const mutate = async (rule?: Rule) => {
+        if (busyRef.current) {
+            return;
+        }
         if (rule && !window.confirm(`Stop masking ${rule.address}?`)) {
             return;
         }
+        busyRef.current = true;
         setBusy(true);
         try {
             await request(rule ? `/${rule.id}` : "", {
@@ -64,6 +69,7 @@ export default function IpMapperSettings() {
         } catch (error) {
             errorToast(error instanceof Error ? error.message : "Failed to save IP rule");
         } finally {
+            busyRef.current = false;
             setBusy(false);
         }
     };

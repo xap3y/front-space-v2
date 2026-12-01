@@ -163,12 +163,12 @@ export default function MonitoringClient() {
     const actions = (task: Attempt) => (
         <div className="flex shrink-0 items-center gap-2">
             {activeStatuses.includes(task.status) && (
-                <Button size="small" variant="warning" disabled={busy} onClick={() => void mutate(task, "cancel")}>
+                <Button size="small" variant="warning" disabled={busy} onClick={() => mutate(task, "cancel")}>
                     Cancel
                 </Button>
             )}
             {task.status === "FAILED" && (
-                <Button size="small" icon={<FaRotateRight />} disabled={busy} onClick={() => void mutate(task, "retry")}>
+                <Button size="small" icon={<FaRotateRight />} disabled={busy} onClick={() => mutate(task, "retry")}>
                     Retry
                 </Button>
             )}

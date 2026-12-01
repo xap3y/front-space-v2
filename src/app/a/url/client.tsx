@@ -4,7 +4,7 @@ import Surface from "@/components/ui/Surface";
 import { NativeButton } from "@/components/ui/NativeButton";
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useUser } from "@/hooks/useUser";
 import { createShortUrl } from "@/lib/apiPoster";
@@ -114,9 +114,19 @@ export default function UrlShortener() {
         okToast("URL Shortened!");
     };
 
+    const submittingRef = useRef(false);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        await submit();
+        if (submittingRef.current) return;
+        submittingRef.current = true;
+        setLoading(true);
+        try {
+            await submit();
+        } finally {
+            submittingRef.current = false;
+            setLoading(false);
+        }
     };
 
     if (loadingUser) {

@@ -4,7 +4,7 @@ import Surface from "@/components/ui/Surface";
 import { NativeButton } from "@/components/ui/NativeButton";
 
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUser";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -81,9 +81,23 @@ export default function PasteCreator() {
         validate();
     }, [debouncedApiKey, user]);
 
+    const submittingRef = useRef(false);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        submit();
+        if (submittingRef.current) return;
+        submittingRef.current = true;
+        setCreating(true);
+        let navigating = false;
+        try {
+            navigating = (await submit()) === true;
+        } finally {
+            // Stay disabled while navigating to the created paste.
+            if (!navigating) {
+                submittingRef.current = false;
+                setCreating(false);
+            }
+        }
     };
 
     const submit = async () => {
@@ -139,6 +153,7 @@ export default function PasteCreator() {
 
             okToast("Paste created successfully!", 1200);
             router.push(`/p/${uniqueId}`);
+            return true;
         } catch (error) {
             setCreating(false);
             errorToast(apiErrorMessage(error, "Failed to create paste."));

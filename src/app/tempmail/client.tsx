@@ -4,7 +4,7 @@ import Surface from "@/components/ui/Surface";
 import { NativeButton } from "@/components/ui/NativeButton";
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LoadingPage from "@/components/LoadingPage";
 import { errorToast, okToast } from "@/lib/client";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
@@ -31,6 +31,7 @@ export default function TempMailPage() {
     /** The currently active mail for a guest. Null = show Turnstile form. */
     const [guestMail, setGuestMail] = useState<TempMail | null>(null);
     const [generating, setGenerating] = useState(false);
+    const generatingRef = useRef(false);
     const [turnstileLoading, setTurnstileLoading] = useState(true);
     const [token, setToken] = useState("");
     const turnstile = useTurnstile();
@@ -64,8 +65,10 @@ export default function TempMailPage() {
     // ── guest: create new via Turnstile ──────────────────────────────────────
     async function handleGenerate(e: React.FormEvent) {
         e.preventDefault();
+        if (generatingRef.current) return;
         if (!token) return errorToast("Please complete the captcha");
 
+        generatingRef.current = true;
         setGenerating(true);
         try {
             const res = await createPublicTempMail(token);
@@ -94,6 +97,7 @@ export default function TempMailPage() {
             turnstile.reset();
             setToken("");
         } finally {
+            generatingRef.current = false;
             setGenerating(false);
         }
     }

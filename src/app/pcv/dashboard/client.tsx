@@ -210,7 +210,7 @@ function Dashboard({apiKey, logout}: {apiKey: string; logout: () => void}) {
                         {mutation.mode === "add" && <label className="flex items-center gap-2 text-xs text-zinc-400"><SelectionInput type="checkbox" checked={mutation.silent} onChange={event => setMutation({...mutation, silent: event.target.checked})} disabled={mutationBusy}/>Silent activation</label>}
                         {mutation.mode === "remove" && <p className="text-sm text-zinc-400">Remove this VIP from the player? The plugin must confirm the removal.</p>}
                         {mutationError && <p role="alert" className="text-sm text-red-400">{mutationError}</p>}
-                        <HoverDiv type={mutation.mode === "remove" ? "DELETE" : "SAVE"} disabled={mutationBusy} onClick={() => void submitMutation()} className="w-full px-4 py-3 text-sm">{mutationBusy ? "Waiting for plugin…" : `Confirm ${mutation.mode}`}</HoverDiv>
+                        <HoverDiv type={mutation.mode === "remove" ? "DELETE" : "SAVE"} disabled={mutationBusy} onClick={submitMutation} className="w-full px-4 py-3 text-sm">{mutationBusy ? "Waiting for plugin…" : `Confirm ${mutation.mode}`}</HoverDiv>
                     </div>
                 </section>
             </div>}

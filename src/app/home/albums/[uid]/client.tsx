@@ -98,7 +98,7 @@ export default function AlbumManageClient() {
 
     const deleteAlbum = () => {
         if (!confirm("Delete this album? Your uploaded files are kept.")) return;
-        run("delete", async () => {
+        return run("delete", async () => {
             await albumRequest(base, "DELETE");
             okToast("Album deleted");
             router.push("/home/albums");
