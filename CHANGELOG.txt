@@ -1,3 +1,7 @@
+01.12.2026 (1.13.2)
+
+* Rychlejší přechody mezi stránkami: přihlášený uživatel se načítá z mezipaměti a ověřuje se na pozadí
+
 01.12.2026 (1.13.1)
 
 * Opravené dvojité nahrání souborů do balíčku při opakovaném kliknutí na tlačítko Upload

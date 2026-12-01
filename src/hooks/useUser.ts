@@ -1,18 +1,17 @@
 import { useState, useEffect } from "react";
-import {getUser} from "@/lib/auth";
+import {getUser, peekUser, subscribeUser, updateCachedUser} from "@/lib/auth";
 import type {UserObj} from "@/types/user";
-
-const avatarUpdatedEvent = "space:avatar-updated";
 
 type AvatarUpdate = {uid: UserObj["uid"]; avatar: string};
 
-export function publishAvatarUpdate(update: AvatarUpdate) {
-    window.dispatchEvent(new CustomEvent<AvatarUpdate>(avatarUpdatedEvent, {detail: update}));
+export function publishAvatarUpdate({uid, avatar}: AvatarUpdate) {
+    updateCachedUser((user) => user.uid === uid ? {...user, avatar} : user);
 }
 
 export function useUser() {
-    const [user, setUser] = useState<UserObj | null>(null);
-    const [loadingUser, setLoadingUser] = useState<boolean>(true);
+    // A cached user renders immediately; the request below still revalidates the session.
+    const [user, setUser] = useState<UserObj | null>(() => peekUser() ?? null);
+    const [loadingUser, setLoadingUser] = useState<boolean>(() => peekUser() === undefined);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -29,6 +28,7 @@ export function useUser() {
                     setUser(null);
                     return;
                 }
+                setError(null);
                 setUser(user);
             } catch (err) {
                 if (!active) {
@@ -43,16 +43,13 @@ export function useUser() {
             }
         };
 
-        const applyAvatarUpdate = (event: Event) => {
-            const {uid, avatar} = (event as CustomEvent<AvatarUpdate>).detail;
-            setUser(current => current && current.uid === uid ? {...current, avatar} : current);
-        };
-
-        window.addEventListener(avatarUpdatedEvent, applyAvatarUpdate);
+        const unsubscribe = subscribeUser((next) => {
+            if (active && next) setUser(next);
+        });
         fetchUser();
         return () => {
             active = false;
-            window.removeEventListener(avatarUpdatedEvent, applyAvatarUpdate);
+            unsubscribe();
         };
     }, []);
 

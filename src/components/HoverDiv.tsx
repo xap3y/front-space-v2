@@ -16,13 +16,14 @@ export function usePendingClick<E extends React.SyntheticEvent>(handler: ((event
         // Ref check: state is not updated yet when a second click lands in the same tick.
         if (pendingRef.current) { event.preventDefault(); event.stopPropagation(); return; }
         const result = handler?.(event);
-        if (!(result instanceof Promise)) return;
+        if (typeof (result as PromiseLike<unknown> | undefined)?.then !== "function") return;
         pendingRef.current = true;
         setPending(true);
-        result.catch(() => undefined).finally(() => {
+        const release = () => {
             pendingRef.current = false;
             setPending(false);
-        });
+        };
+        (result as PromiseLike<unknown>).then(release, release);
     };
 
     return {pending, onClick};

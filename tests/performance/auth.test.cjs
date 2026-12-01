@@ -34,6 +34,7 @@ function loadAuth() {
         module,
         exports: module.exports,
         console: {error: () => {}},
+        window: {},
         require: name => {
             assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
             return dependencies[name];
@@ -66,7 +67,7 @@ test("simultaneous consumers share one authenticated request", async () => {
     assert.equal(await second, await first);
 });
 
-test("completed requests are not cached across later mounts", async () => {
+test("completed requests are revalidated by later mounts", async () => {
     const {auth, requests} = loadAuth();
     const first = auth.getUser();
     succeed(requests[0]);
@@ -154,4 +155,71 @@ test("transcript authentication is deduplicated separately", async () => {
     succeed(requests[1], {serverName: "server"});
     await user;
     assert.equal((await transcript).serverName, "server");
+});
+
+test("loaded user is available immediately and revalidation keeps its identity", async () => {
+    const {auth, requests} = loadAuth();
+    assert.equal(auth.peekUser(), undefined);
+    const first = auth.getUser();
+    succeed(requests[0]);
+    const user = await first;
+    assert.equal(auth.peekUser(), user);
+
+    const updates = [];
+    auth.subscribeUser(next => updates.push(next));
+    const same = auth.getUser();
+    succeed(requests[1]);
+    assert.equal(await same, user);
+    assert.equal(updates.length, 0);
+
+    const changed = auth.getUser();
+    succeed(requests[2], {username: "renamed"});
+    assert.equal((await changed).username, "renamed");
+    assert.equal(updates.length, 1);
+    assert.equal(auth.peekUser().username, "renamed");
+});
+
+test("cached user survives network failure but not a rejected session", async () => {
+    const {auth, requests} = loadAuth();
+    const first = auth.getUser();
+    succeed(requests[0]);
+    const user = await first;
+
+    const offline = auth.getUser();
+    requests[1].reject(new Error("offline"));
+    assert.equal(await offline, user);
+    assert.equal(auth.peekUser(), user);
+
+    const rejected = auth.getUser();
+    requests[2].resolve({ok: false, status: 401});
+    assert.equal(await rejected, null);
+    assert.equal(auth.peekUser(), undefined);
+});
+
+test("cache is scoped to the session and cleared by logout", async () => {
+    const {auth, cookies, requests} = loadAuth();
+    const first = auth.getUser();
+    succeed(requests[0]);
+    await first;
+
+    cookies.set("session_token", "session-two");
+    assert.equal(auth.peekUser(), undefined);
+    cookies.set("session_token", "session-one");
+    assert.ok(auth.peekUser());
+
+    auth.logout();
+    assert.equal(auth.peekUser(), undefined);
+});
+
+test("avatar updates patch the cached user and notify subscribers", async () => {
+    const {auth, requests} = loadAuth();
+    const first = auth.getUser();
+    succeed(requests[0], {uid: 1, avatar: "old"});
+    await first;
+
+    const updates = [];
+    auth.subscribeUser(next => updates.push(next));
+    auth.updateCachedUser(user => ({...user, avatar: "new"}));
+    assert.equal(auth.peekUser().avatar, "new");
+    assert.equal(updates[0].avatar, "new");
 });

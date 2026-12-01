@@ -108,9 +108,21 @@ test("delete actions share one trash icon and accessible compact sizing", () => 
     assert.match(html, /aria-disabled="true"/);
 });
 
+// Calls a component's render outside React: hooks get a single-render stand-in.
+function renderWithHooks(render) {
+    const original = {useRef: React.useRef, useState: React.useState};
+    React.useRef = (value) => ({current: value});
+    React.useState = (value) => [typeof value === "function" ? value() : value, () => {}];
+    try {
+        return render();
+    } finally {
+        Object.assign(React, original);
+    }
+}
+
 test("HoverDiv supports keyboard activation and blocks disabled actions", () => {
     let clicks = 0;
-    const element = HoverDiv.render({onClick: () => clicks++}, null);
+    const element = renderWithHooks(() => HoverDiv.render({onClick: () => clicks++}, null));
     const event = {
         key: "Enter",
         preventDefault() {},
@@ -119,11 +131,28 @@ test("HoverDiv supports keyboard activation and blocks disabled actions", () => 
     };
     element.props.onKeyDown(event);
     assert.equal(clicks, 1);
-    const disabled = HoverDiv.render({disabled: true, onClick: () => clicks++}, null);
+    const disabled = renderWithHooks(() => HoverDiv.render({disabled: true, onClick: () => clicks++}, null));
     disabled.props.onClick(event);
     disabled.props.onKeyDown(event);
     assert.equal(clicks, 1);
     assert.equal(disabled.props.tabIndex, -1);
+});
+
+test("HoverDiv ignores clicks while the previous click's promise is pending", async () => {
+    let clicks = 0;
+    let finish;
+    const element = renderWithHooks(() => HoverDiv.render({onClick: () => {
+        clicks++;
+        return new Promise((resolve) => finish = resolve);
+    }}, null));
+    const event = {preventDefault() {}, stopPropagation() {}};
+    element.props.onClick(event);
+    element.props.onClick(event);
+    assert.equal(clicks, 1);
+    finish();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    element.props.onClick(event);
+    assert.equal(clicks, 2);
 });
 
 test("pagination handles first, last, loading and unknown-total pages", () => {
