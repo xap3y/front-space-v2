@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {FaChevronLeft, FaChevronRight, FaLock, FaPlay, FaXmark} from "react-icons/fa6";
 import {FaExternalLinkAlt} from "react-icons/fa";
 import {Button, DeleteButton} from "@/components/ui";
@@ -13,13 +13,21 @@ export type AlbumGridProps = {
     removingId?: string | null;
     /** Tailwind grid-cols classes; defaults suit a full-width page. */
     columns?: string;
+    /** Called once each time an item is shown in the lightbox. */
+    onView?: (item: AlbumItem) => void;
 };
 
 /** Media grid with an image/video lightbox. Protected items link to their own page to unlock. */
-export function AlbumGrid({items, onRemove, removingId, columns = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}: AlbumGridProps) {
+export function AlbumGrid({items, onRemove, removingId, columns = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4", onView}: AlbumGridProps) {
     const viewable = items.filter(item => !item.locked);
     const [active, setActive] = useState<number | null>(null);
     const current = active === null ? null : viewable[active];
+    const onViewRef = useRef(onView);
+    onViewRef.current = onView;
+
+    useEffect(() => {
+        if (current) onViewRef.current?.(current);
+    }, [current?.uniqueId]); // eslint-disable-line react-hooks/exhaustive-deps
     const step = (delta: number) => setActive(index => index === null ? null : (index + delta + viewable.length) % viewable.length);
 
     useEffect(() => {

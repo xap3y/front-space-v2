@@ -17,11 +17,13 @@ export default function AlbumPage() {
     const [needsPassword, setNeedsPassword] = useState(false);
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
+    const [unlockedWith, setUnlockedWith] = useState<string | null>(null);
 
     const load = useCallback(async (pass?: string) => {
         setLoading(true);
         try {
             setAlbum(await albumRequest<AlbumView>(`/${encodeURIComponent(uid)}/view`, "POST", {password: pass ?? null}));
+            setUnlockedWith(pass ?? null);
             setNeedsPassword(false);
             setError(null);
         } catch (err) {
@@ -102,7 +104,11 @@ export default function AlbumPage() {
             </header>
             {album.items.length === 0
                 ? <EmptyState title="This album is empty" description="Nothing has been added yet."/>
-                : <AlbumGrid items={album.items}/>}
+                : <AlbumGrid items={album.items} onView={item => {
+                    // Fire-and-forget: a failed log must never interrupt viewing.
+                    albumRequest(`/${encodeURIComponent(album.uniqueId)}/items/${encodeURIComponent(item.uniqueId)}/view`,
+                        "POST", {password: unlockedWith}).catch(() => {});
+                }}/>}
         </main>
     );
 }

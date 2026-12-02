@@ -73,6 +73,8 @@ function Avatar({ src, username, compact = false }: { src: string | null | undef
 }
 
 const TYPE_OPTIONS: AuditLogType[] = [
+    "ALBUM_VIEW",
+    "ALBUM_MEDIA_VIEW",
     "TASK_CANCEL",
     "TASK_RETRY",
     "VIDEO_CONVERSION_REQUEST",
@@ -123,6 +125,8 @@ const TYPE_OPTIONS: AuditLogType[] = [
 ];
 
 const TYPE_ICONS: Record<AuditLogType, JSX.Element> = {
+    ALBUM_VIEW: <FiEye className="text-violet-400" />,
+    ALBUM_MEDIA_VIEW: <FiImage className="text-violet-400" />,
     TASK_CANCEL: <FiSettings className="text-amber-400" />,
     TASK_RETRY: <FiSettings className="text-blue-400" />,
     VIDEO_CONVERSION_REQUEST: <FiSettings className="text-blue-400" />,
@@ -172,7 +176,17 @@ const TYPE_ICONS: Record<AuditLogType, JSX.Element> = {
     USER_UNPAUSE: <FiLogIn className="text-green-400" />,
 };
 
-const hasViewButton = (t: AuditLogType) => t === "IMAGE_UPLOAD" || t === "IMAGE_VIEW";
+/** Link for the View button: images open their page, album visits open the album, album media opens the item. */
+function viewHref(type: AuditLogType, description?: string | null): string | null {
+    if (!description) return null;
+    if (type === "IMAGE_UPLOAD" || type === "IMAGE_VIEW") return `/i/${description}`;
+    if (type === "ALBUM_VIEW") return `/album/${encodeURIComponent(description)}`;
+    if (type === "ALBUM_MEDIA_VIEW") {
+        const mediaId = description.split("/")[1];
+        return mediaId ? `/i/${encodeURIComponent(mediaId)}` : null;
+    }
+    return null;
+}
 
 export default function LogsClient({
                                        initialLogs,
@@ -476,10 +490,10 @@ export default function LogsClient({
                                             <div className="text-sm text-gray-500">N/A</div>
                                         ) : null}
 
-                                        {hasViewButton(log.type) && log.description ? (
+                                        {viewHref(log.type, log.description) ? (
                                             <div className="pt-1">
                                                 <a
-                                                    href={`/i/${log.description}`}
+                                                    href={viewHref(log.type, log.description) ?? undefined}
                                                     className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm border-2 border-zinc-800 hover:border-zinc-700 hover:in-shadow bg-primary1 text-gray-200 transition-all duration-200"
                                                 >
                                                     View

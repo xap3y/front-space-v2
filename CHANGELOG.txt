@@ -1,3 +1,10 @@
+02.12.2026 (1.14.0)
+
++ Přidaný počet návštěv u alb v /home/albums a historie zobrazení (View history) na stránce správy alba
++ Přidaná oprávnění pro zobrazení IP adres a user agentů návštěvníků alb v /admin/permissions
++ Přidané typy ALBUM_VIEW a ALBUM_MEDIA_VIEW v /admin/logs s odkazem na album nebo médium
+~ Otevření média v náhledu sdíleného alba se zaznamená do historie zobrazení alba
+
 01.12.2026 (1.13.2)
 
 * Rychlejší přechody mezi stránkami: přihlášený uživatel se načítá z mezipaměti a ověřuje se na pozadí

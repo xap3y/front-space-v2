@@ -11,6 +11,8 @@ export type AuditLog = {
 };
 
 export type AuditLogType =
+    | "ALBUM_VIEW"
+    | "ALBUM_MEDIA_VIEW"
     | "TASK_CANCEL"
     | "TASK_RETRY"
     | "VIDEO_CONVERSION_REQUEST"

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
-import {FaLock, FaPlay, FaPlus} from "react-icons/fa6";
+import {FaEye, FaLock, FaPlay, FaPlus} from "react-icons/fa6";
 import {MdPhotoLibrary} from "react-icons/md";
 import {Badge, Button, CopyButton, EmptyState, Field, SecretField} from "@/components/ui";
 import Dialog from "@/components/ui/Dialog";
@@ -117,6 +117,7 @@ export default function AlbumsPageClient() {
                                     </Link>
                                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                                         <Badge>{album.itemCount} {album.itemCount === 1 ? "item" : "items"}</Badge>
+                                        <Badge><FaEye className="mr-1 h-2.5 w-2.5" aria-hidden="true"/>{album.viewCount}<span className="sr-only"> visits</span></Badge>
                                         {album.passwordProtected && <Badge tone="warning"><FaLock className="mr-1 h-2.5 w-2.5"/>Password</Badge>}
                                     </div>
                                 </div>

@@ -8,6 +8,7 @@ import {FaExternalLinkAlt} from "react-icons/fa";
 import {Badge, Button, CopyButton, DeleteButton, EmptyState, Field, SecretField, Panel, SaveButton, Skeleton, Toolbar} from "@/components/ui";
 import {AlbumGrid} from "@/components/AlbumGrid";
 import AlbumMediaPicker from "@/components/AlbumMediaPicker";
+import AlbumViewHistory from "@/components/AlbumViewHistory";
 import {useUser} from "@/hooks/useUser";
 import {usePage} from "@/context/PageContext";
 import {albumRequest, getAlbumShareUrl} from "@/lib/albums";
@@ -214,6 +215,8 @@ export default function AlbumManageClient() {
                     </Panel>
                 </aside>
             </div>
+
+            <AlbumViewHistory albumId={album.uniqueId} visitCount={album.viewCount ?? 0}/>
 
             <AlbumMediaPicker open={pickerOpen} onClose={() => setPickerOpen(false)}
                               existingIds={album.items.map(item => item.uniqueId)} onAdd={addItems}/>
