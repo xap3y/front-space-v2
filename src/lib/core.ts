@@ -4,12 +4,13 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8012";
 
 // Keep in sync with the backend registry (space-api MediaFormats).
 const VIDEO_EXTENSIONS = ['mp4', 'm4v', 'mov', 'qt', 'webm', 'mkv', 'avi', 'flv', 'f4v', 'wmv', 'asf', 'ogg', 'ogv',
-    'mpeg', 'mpg', 'vob', 'ts', 'mts', 'm2ts', '3gp', '3g2', 'mxf', 'rm', 'rmvb', 'drc'];
+    'mpeg', 'mpg', 'm1v', 'm2v', 'mpv', 'mod', 'tod', 'dv', 'vob', 'ts', 'mts', 'm2ts', '3gp', '3g2', 'mxf', 'rm', 'rmvb', 'drc'];
 const CAMERA_RAW_EXTENSIONS = ['raw', 'dng', 'cr2', 'cr3', 'crw', 'nef', 'nrw', 'arw', 'srf', 'sr2', 'orf', 'rw2', 'raf', 'pef',
     'srw', 'x3f', 'erf', 'kdc', 'dcr', 'mrw', '3fr', 'iiq', 'rwl'];
 /** Stored as uploaded but most browsers cannot draw them, so the UI shows a placeholder instead of a broken image. */
-const NO_PREVIEW_IMAGE_EXTENSIONS = [...CAMERA_RAW_EXTENSIONS, 'psd', 'tga', 'jp2', 'j2k', 'exr', 'hdr', 'jxl'];
-const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'jpe', 'jfif', 'jif', 'pjpeg', 'pjp', 'png', 'gif', 'bmp', 'webp', 'avif', 'heic', 'heif',
+const NO_PREVIEW_IMAGE_EXTENSIONS = [...CAMERA_RAW_EXTENSIONS, 'psd', 'tga', 'jp2', 'j2k', 'exr', 'hdr', 'jxl',
+    'pbm', 'pgm', 'ppm', 'pnm', 'xpm', 'pict', 'pct', 'dds'];
+const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'jpe', 'jfif', 'jif', 'pjpeg', 'pjp', 'png', 'apng', 'gif', 'bmp', 'webp', 'avif', 'heic', 'heif',
     'svg', 'tif', 'tiff', 'ico', 'cur', 'xbm', ...NO_PREVIEW_IMAGE_EXTENSIONS];
 
 /** Extensions for file pickers, because browsers often report no MIME type for RAW, PSD, MXF or RealMedia files. */

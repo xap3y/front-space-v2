@@ -1,3 +1,8 @@
+03.12.2026 (1.16.0)
+
+  + Nahrávání podporuje další formáty obrázků (APNG, PBM/PGM/PPM/PNM, XPM, PICT, DDS) a videí (MOD/TOD, DV, M1V, M2V, MPV)
+
+
 03.12.2026 (1.15.0)
 
   + Nahrávání podporuje další formáty obrázků (JXL, JPE, PJPEG, PSD, TGA, JP2/J2K, EXR, HDR, RAW z fotoaparátů) a videí (M4V, MPEG/MPG, MTS/M2TS, TS, 3G2, F4V, ASF, MXF, RM/RMVB)
