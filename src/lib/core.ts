@@ -2,8 +2,22 @@ import {DefaultResponse} from "@/types/core";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8012";
 
-const VIDEO_EXTENSIONS = ['mp4', 'avi', 'mov', 'mkv', 'flv', 'wmv', '3gp', 'm4v', 'm4p', 'qt', 'ogg', 'ogv', 'vob', 'flv', 'yuv', 'webm', 'mpeg', 'mpg', 'h264', 'h265'];
-const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', "heic", "heif", "svg", "tiff", "ico", "raw"];
+// Keep in sync with the backend registry (space-api MediaFormats).
+const VIDEO_EXTENSIONS = ['mp4', 'm4v', 'mov', 'qt', 'webm', 'mkv', 'avi', 'flv', 'f4v', 'wmv', 'asf', 'ogg', 'ogv',
+    'mpeg', 'mpg', 'vob', 'ts', 'mts', 'm2ts', '3gp', '3g2', 'mxf', 'rm', 'rmvb', 'drc'];
+const CAMERA_RAW_EXTENSIONS = ['raw', 'dng', 'cr2', 'cr3', 'crw', 'nef', 'nrw', 'arw', 'srf', 'sr2', 'orf', 'rw2', 'raf', 'pef',
+    'srw', 'x3f', 'erf', 'kdc', 'dcr', 'mrw', '3fr', 'iiq', 'rwl'];
+/** Stored as uploaded but most browsers cannot draw them, so the UI shows a placeholder instead of a broken image. */
+const NO_PREVIEW_IMAGE_EXTENSIONS = [...CAMERA_RAW_EXTENSIONS, 'psd', 'tga', 'jp2', 'j2k', 'exr', 'hdr', 'jxl'];
+const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'jpe', 'jfif', 'jif', 'pjpeg', 'pjp', 'png', 'gif', 'bmp', 'webp', 'avif', 'heic', 'heif',
+    'svg', 'tif', 'tiff', 'ico', 'cur', 'xbm', ...NO_PREVIEW_IMAGE_EXTENSIONS];
+
+/** Extensions for file pickers, because browsers often report no MIME type for RAW, PSD, MXF or RealMedia files. */
+export const UPLOAD_ACCEPT: Record<string, string[]> = {
+    'image/*': IMAGE_EXTENSIONS.map(ext => `.${ext}`),
+    'video/*': VIDEO_EXTENSIONS.map(ext => `.${ext}`),
+};
+export const UPLOAD_ACCEPT_ATTRIBUTE = ['image/*', 'video/*', ...UPLOAD_ACCEPT['image/*'], ...UPLOAD_ACCEPT['video/*']].join(',');
 
 const supportedLocales = ['en', 'ru', 'cs', 'pl', 'ua', 'de', 'sk'];
 
@@ -130,6 +144,17 @@ export async function getValidatedResponse(url: string, noAuth: boolean = false)
 export function isVideoFile(type: string): boolean {
     const ext = type.toLowerCase();
     return VIDEO_EXTENSIONS.includes(ext || "");
+}
+
+/** Lower-case extension of a file name without the dot, or an empty string. */
+export function extensionOf(fileName: string): string {
+    const dot = fileName.lastIndexOf('.');
+    return dot < 0 ? '' : fileName.slice(dot + 1).toLowerCase();
+}
+
+/** False for image formats a browser cannot render (RAW, PSD, TGA, EXR, ...). */
+export function canPreviewImage(type: string | null | undefined): boolean {
+    return !NO_PREVIEW_IMAGE_EXTENSIONS.includes((type || '').toLowerCase());
 }
 
 export function isImageType(type: string): boolean {

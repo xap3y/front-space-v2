@@ -12,6 +12,7 @@ import {getImageInfoApi} from "@/lib/apiGetters";
 import LoadingPage from "@/components/LoadingPage";
 import {useImage} from "@/context/ImageContext";
 import {getApiUrl, isVideoFile} from "@/lib/core";
+import MediaImage from "@/components/MediaImage";
 import {UploadedImage} from "@/types/image";
 import {FaLock} from "react-icons/fa6";
 import {toast} from "react-toastify";
@@ -282,7 +283,7 @@ export default function Page() {
                                         </>
 
                                     ) : (<>
-                                        <img className={"rounded lg:max-h-[550px] max-h-[400px]"} src={imageUrl || ""} alt={image.uniqueId} />
+                                        <MediaImage type={image.type} className={"rounded lg:max-h-[550px] max-h-[400px]"} src={imageUrl || ""} alt={image.uniqueId} />
                                     </>)}
                                 </div>
 

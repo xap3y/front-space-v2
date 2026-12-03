@@ -13,6 +13,7 @@ import {hasPermission} from "@/lib/permissions";
 import {albumRequest, getAlbumShareUrl} from "@/lib/albums";
 import {copyToClipboard, errorToast, okToast} from "@/lib/client";
 import {isVideoFile} from "@/lib/core";
+import MediaImage from "@/components/MediaImage";
 import type {AlbumSummary} from "@/types/album";
 
 const ignorePasswordManagers = {"data-1p-ignore": true, "data-lpignore": "true", "data-bwignore": "true"};
@@ -24,8 +25,8 @@ function Cover({album}: {album: AlbumSummary}) {
         return <video src={`${album.coverUrl}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover"/>;
     }
     return (
-        <img src={album.coverUrl} alt="" loading="lazy"
-             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"/>
+        <MediaImage type={isVideoFile(album.coverType ?? "") ? "jpg" : album.coverType} src={album.coverUrl} alt="" loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"/>
     );
 }
 

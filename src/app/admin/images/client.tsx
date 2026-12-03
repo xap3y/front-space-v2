@@ -34,7 +34,7 @@ import {
     FaWandMagicSparkles
 } from "react-icons/fa6";
 import HoverDiv from "@/components/HoverDiv";
-import {getApiUrl} from "@/lib/core";
+import {getApiUrl, UPLOAD_ACCEPT_ATTRIBUTE} from "@/lib/core";
 
 interface ImagesClientProps {
     users: UserObj[];
@@ -912,7 +912,7 @@ export default function ImagesClient({ users }: ImagesClientProps) {
                                     className="hidden"
                                     required
                                     disabled={uploadingState}
-                                    accept="image/*,video/*"
+                                    accept={UPLOAD_ACCEPT_ATTRIBUTE}
                                 />
                                 {uploadFile ? (
                                     <div className="flex flex-col items-center gap-2 text-center">

@@ -26,7 +26,8 @@ import {useIsMobile} from "@/hooks/utils";
 import {useHoverCard} from "@/hooks/useHoverCard";
 import {CallServer} from "@/types/core";
 import {BetaBadge, LoadingDot} from "@/components/GlobalComponents";
-import {getApiUrl} from "@/lib/core";
+import {canPreviewImage, extensionOf, getApiUrl, isVideoFile, UPLOAD_ACCEPT} from "@/lib/core";
+import MediaImage from "@/components/MediaImage";
 import {ErrorToast} from "@/components/ErrorToast";
 import {useDebounce} from "@/hooks/useDebounce";
 import MainStringInput from "@/components/MainStringInput";
@@ -123,10 +124,7 @@ export default function ImageUploader() {
     }, [file]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        accept: {
-            'image/*': [],
-            'video/*': [],
-        },
+        accept: UPLOAD_ACCEPT,
         multiple: false,
         onDrop: (acceptedFiles) => {
             setFile(acceptedFiles[0]);
@@ -424,13 +422,13 @@ export default function ImageUploader() {
                             )}
                             {file && (
                                 <Surface className="overflow-hidden rounded-xl border-2 border-lime-700/80 bg-black/20">
-                                    {filePreviewUrl && file.type.startsWith("image/") && <div style={transparencyGridStyle} className={`flex min-h-24 max-h-48 w-full items-center justify-center overflow-hidden border-b border-white/10 p-3 ${showTransparencyGrid ? "" : "bg-[radial-gradient(circle_at_center,rgba(255,255,255,.055),transparent_70%)]"}`}>
+                                    {filePreviewUrl && file.type.startsWith("image/") && canPreviewImage(extensionOf(file.name)) && <div style={transparencyGridStyle} className={`flex min-h-24 max-h-48 w-full items-center justify-center overflow-hidden border-b border-white/10 p-3 ${showTransparencyGrid ? "" : "bg-[radial-gradient(circle_at_center,rgba(255,255,255,.055),transparent_70%)]"}`}>
                                         <img src={filePreviewUrl} alt={`Preview of ${file.name}`} className="block h-auto max-h-40 w-auto max-w-full rounded-lg object-contain shadow-lg" />
                                     </div>}
                                     <div className="flex min-w-0 items-center justify-between gap-3 p-2.5">
                                         <div className="min-w-0">
                                             <VideoUploadCompatibility fileName={cleanText(file.name)} file={file} checked={convertVideo} onChange={setConvertVideo} disabled={uploading} />
-                                            <span className="mt-0.5 block text-[10px] uppercase tracking-wider text-zinc-500">{file.type.startsWith("video/") ? "Video" : "Image"} · {file.size < 1024 * 1024 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1024 / 1024).toFixed(1)} MB`}</span>
+                                            <span className="mt-0.5 block text-[10px] uppercase tracking-wider text-zinc-500">{file.type.startsWith("video/") || isVideoFile(extensionOf(file.name)) ? "Video" : "Image"} · {file.size < 1024 * 1024 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1024 / 1024).toFixed(1)} MB`}</span>
                                         </div>
                                         <NativeButton type="button" aria-label="Remove selected file" className="ml-2 shrink-0 rounded-lg p-1.5 transition hover:bg-red-500/10" onClick={handleRemoveFile}> <MdOutlineDelete className="h-6 w-6 text-red-500" /> </NativeButton>
                                     </div>
@@ -757,7 +755,7 @@ export default function ImageUploader() {
                                         </video>
                                     </>
 
-                                ) : <img src={uploadedImage.urlSet.rawUrl} alt={uploadedImage.uniqueId} className={"w-full rounded-lg"} />}
+                                ) : <MediaImage type={uploadedImage.type} src={uploadedImage.urlSet.rawUrl} alt={uploadedImage.uniqueId} className={"w-full rounded-lg"} />}
 
                                 <div className="flex justify-between items-center p-2 border-2 border-primary_light rounded-lg">
                                     <span>{uploadedImage.urlSet.shortUrl}</span>

@@ -1,3 +1,11 @@
+03.12.2026 (1.15.0)
+
++ Nahrávání nově přijímá obrázky JXL, JPE, PJPEG, PJP, PSD, TGA, JP2/J2K, EXR, HDR a RAW formáty fotoaparátů (CR2, CR3, NEF, ARW, ORF, RW2, RAF, DNG a další)
++ Nahrávání nově přijímá videa M4V, MPEG/MPG, MTS/M2TS, TS, 3G2, F4V, ASF, MXF a RM/RMVB
++ Formáty, které prohlížeč neumí zobrazit, mají v galerii, albech i náhledu místo rozbitého obrázku dlaždici s příponou
+~ Výběr souborů při nahrávání (/a/image i /admin/images) nabízí i soubory, u kterých prohlížeč nezná MIME typ
+* Seznamy přípon obrázků a videí sladěné s backendem (doplněné AVIF, JFIF, TIF, CUR, M4V a další)
+
 02.12.2026 (1.14.0)
 
 + Přidaný počet návštěv u alb v /home/albums a historie zobrazení (View history) na stránce správy alba

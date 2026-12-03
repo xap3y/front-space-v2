@@ -5,6 +5,7 @@ import {FaChevronLeft, FaChevronRight, FaLock, FaPlay, FaXmark} from "react-icon
 import {FaExternalLinkAlt} from "react-icons/fa";
 import {Button, DeleteButton} from "@/components/ui";
 import {isVideoFile} from "@/lib/core";
+import MediaImage from "@/components/MediaImage";
 import type {AlbumItem} from "@/types/album";
 
 export type AlbumGridProps = {
@@ -68,8 +69,9 @@ export function AlbumGrid({items, onRemove, removingId, columns = "grid-cols-2 s
                                         <video src={`${item.rawUrl}#t=0.1`} muted playsInline preload="metadata"
                                                className="pointer-events-none h-full w-full object-cover"/>
                                     ) : (
-                                        <img src={video ? item.posterUrl! : item.rawUrl} alt={item.description || item.uniqueId} loading="lazy"
-                                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"/>
+                                        <MediaImage type={video ? "jpg" : item.type} src={video ? item.posterUrl! : item.rawUrl}
+                                                    alt={item.description || item.uniqueId} loading="lazy"
+                                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"/>
                                     )}
                                     {video && (
                                         <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -107,8 +109,8 @@ export function AlbumGrid({items, onRemove, removingId, columns = "grid-cols-2 s
                             <video key={current.uniqueId} src={current.rawUrl} poster={current.posterUrl ?? undefined}
                                    controls autoPlay playsInline className="max-h-full max-w-full"/>
                         ) : (
-                            <img key={current.uniqueId} src={current.rawUrl} alt={current.description || current.uniqueId}
-                                 className="max-h-full max-w-full object-contain"/>
+                            <MediaImage key={current.uniqueId} type={current.type} src={current.rawUrl}
+                                        alt={current.description || current.uniqueId} className="max-h-full max-w-full rounded-lg object-contain"/>
                         )}
                         {viewable.length > 1 && (
                             <>

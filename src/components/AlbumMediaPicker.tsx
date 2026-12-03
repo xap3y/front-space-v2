@@ -5,6 +5,7 @@ import {FaCheck, FaLock, FaPlay, FaPlus} from "react-icons/fa6";
 import {Button, Pagination} from "@/components/ui";
 import Dialog from "@/components/ui/Dialog";
 import {getApiUrl, isVideoFile} from "@/lib/core";
+import MediaImage from "@/components/MediaImage";
 import {errorToast} from "@/lib/client";
 import type {ImageListResponse, UploadedImagePage} from "@/types/image";
 
@@ -24,7 +25,7 @@ function Thumb({image}: {image: UploadedImagePage}) {
     return (
         <>
             {src
-                ? <img src={src} alt="" loading="lazy" className="h-full w-full object-cover"/>
+                ? <MediaImage type={video ? "jpg" : image.type} src={src} alt="" loading="lazy" className="h-full w-full object-cover"/>
                 : <span className="text-[10px] uppercase text-zinc-500">{image.type}</span>}
             {(video || protectedItem) && (
                 <span className="absolute bottom-1 left-1 flex gap-1">

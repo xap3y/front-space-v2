@@ -21,7 +21,8 @@ import { copyToClipboard, deleteImageApi as apiDeleteImage, errorToast, okToast 
 import { getUserImages } from "@/lib/apiGetters";
 import { updateImagePassword } from "@/lib/apiPoster";
 import { ImageListResponse, UploadedImagePage } from "@/types/image";
-import { isVideoFile } from "@/lib/core";
+import { canPreviewImage, isVideoFile } from "@/lib/core";
+import MediaImage from "@/components/MediaImage";
 
 import { useRouter } from "next/navigation";
 import { useGalleryRows } from "@/hooks/useGalleryRow";
@@ -694,7 +695,8 @@ export default function GalleryPage() {
                                     className="max-h-[70vh] max-w-full rounded-lg object-contain"
                                 />
                             ) : (
-                                <img
+                                <MediaImage
+                                    type={enlargedImage.type}
                                     src={enlargedImage.location === "LOCAL" ? `/api/images/${encodeURIComponent(enlargedImage.uniqueId)}` : (enlargedImage.urls?.rawUrl || enlargedImage.urls?.userPreference || undefined)}
                                     alt={enlargedImage.uniqueId}
                                     className="max-h-[70vh] max-w-full rounded-lg object-contain"
@@ -759,6 +761,8 @@ const MediaCard = memo(function MediaCard({
                             <div className="font-mono text-xs break-all text-red-400">{item.uniqueId}</div>
                         </div>
                     </div>
+                ) : !isVideo && !canPreviewImage(item.type) ? (
+                    <MediaImage type={item.type} alt={title} className="h-full w-full" />
                 ) : isVideo ? (
                     <video
                         src={rawUrl ? versionedVideoUrl(rawUrl, videoVersion) : undefined}
