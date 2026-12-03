@@ -15,7 +15,6 @@ export const metadata: Metadata = {
 const markerColors: Partial<Record<string, string>> = {
     "+": "text-emerald-300",
     "*": "text-amber-300",
-    "~": "text-sky-300",
 };
 
 async function getBackendChangelog(apiKey: string): Promise<string> {
@@ -39,13 +38,16 @@ function ChangelogPanel({title, result}: {title: string; result: PromiseSettledR
                 {text ? (
                     <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-relaxed text-zinc-200">
                         {text.split(/\r?\n/).map((line, index) => {
-                            const markerColor = markerColors[line.charAt(0)];
+                            const indent = line.length - line.trimStart().length;
+                            const marker = line.charAt(indent);
+                            const markerColor = markerColors[marker];
                             return (
                                 <Fragment key={index}>
                                     {markerColor ? (
                                         <>
-                                            <span className={markerColor}>{line.charAt(0)}</span>
-                                            {line.slice(1)}
+                                            {line.slice(0, indent)}
+                                            <span className={markerColor}>{marker}</span>
+                                            {line.slice(indent + 1)}
                                         </>
                                     ) : line}
                                     {"\n"}
@@ -84,7 +86,6 @@ export default async function ChangelogPage() {
                 <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-400">
                     <li><span className={markerColors["+"]}>+</span> Feature</li>
                     <li><span className={markerColors["*"]}>*</span> Fix</li>
-                    <li><span className={markerColors["~"]}>~</span> Note</li>
                 </ul>
             </header>
             <div className="grid gap-4 2xl:grid-cols-2">

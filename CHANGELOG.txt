@@ -1,77 +1,84 @@
 03.12.2026 (1.15.0)
 
-+ Nahrávání nově přijímá obrázky JXL, JPE, PJPEG, PJP, PSD, TGA, JP2/J2K, EXR, HDR a RAW formáty fotoaparátů (CR2, CR3, NEF, ARW, ORF, RW2, RAF, DNG a další)
-+ Nahrávání nově přijímá videa M4V, MPEG/MPG, MTS/M2TS, TS, 3G2, F4V, ASF, MXF a RM/RMVB
-+ Formáty, které prohlížeč neumí zobrazit, mají v galerii, albech i náhledu místo rozbitého obrázku dlaždici s příponou
-~ Výběr souborů při nahrávání (/a/image i /admin/images) nabízí i soubory, u kterých prohlížeč nezná MIME typ
-* Seznamy přípon obrázků a videí sladěné s backendem (doplněné AVIF, JFIF, TIF, CUR, M4V a další)
+  + Nahrávání podporuje další formáty obrázků (JXL, JPE, PJPEG, PSD, TGA, JP2/J2K, EXR, HDR, RAW z fotoaparátů) a videí (M4V, MPEG/MPG, MTS/M2TS, TS, 3G2, F4V, ASF, MXF, RM/RMVB)
+  + Formáty, které prohlížeč neumí zobrazit, mají v galerii, albech i náhledu dlaždici s příponou místo rozbitého obrázku
+
+  * Výběr souborů při nahrávání nabízí i soubory, u kterých prohlížeč nezná MIME typ
+  * Seznamy podporovaných přípon sladěné s backendem
+
 
 02.12.2026 (1.14.0)
 
-+ Přidaný počet návštěv u alb v /home/albums a historie zobrazení (View history) na stránce správy alba
-+ Přidaná oprávnění pro zobrazení IP adres a user agentů návštěvníků alb v /admin/permissions
-+ Přidané typy ALBUM_VIEW a ALBUM_MEDIA_VIEW v /admin/logs s odkazem na album nebo médium
-~ Otevření média v náhledu sdíleného alba se zaznamená do historie zobrazení alba
+  + Historie zobrazení alba a počet návštěv v `/home/albums`; otevření média ve sdíleném albu se do historie zaznamená
+  + Oprávnění pro zobrazení IP adres a user agentů návštěvníků alb v `/admin/permissions`
+  + Typy `ALBUM_VIEW` a `ALBUM_MEDIA_VIEW` v `/admin/logs` s odkazem na album nebo médium
+
 
 01.12.2026 (1.13.2)
 
-* Rychlejší přechody mezi stránkami: přihlášený uživatel se načítá z mezipaměti a ověřuje se na pozadí
+  + Rychlejší přechody mezi stránkami – přihlášený uživatel se načítá z mezipaměti a ověřuje se na pozadí
+
 
 01.12.2026 (1.13.1)
 
-* Opravené dvojité nahrání souborů do balíčku při opakovaném kliknutí na tlačítko Upload
-* Tlačítka a formuláře se po odeslání ihned zablokují až do odpovědi serveru, aby nevznikaly duplicitní záznamy
+  * Opravené duplicitní odesílání formulářů a dvojité nahrání souborů do balíčku při opakovaném kliknutí
+
 
 01.12.2026 (1.13.0)
 
-+ Přidaná volba v /admin/users, která uživateli vynutí nastavení 2FA při příštím přihlášení, samostatně i spolu s vynucenou změnou hesla
-+ Přidaná obrazovka pro povinné nastavení 2FA s QR kódem, ověřením kódu a uložením záložních kódů
-~ Okno Change password v /admin/users se jmenuje Password & security a zobrazuje štítek 2FA setup pending
+  + Vynucení nastavení 2FA při příštím přihlášení v `/admin/users` a obrazovka pro povinné nastavení 2FA s QR kódem a záložními kódy
+  + Okno Change password v `/admin/users` přejmenované na Password & security se štítkem 2FA setup pending
+
 
 30.11.2026 (1.12.0)
 
-+ Přidané nastavení externího FFmpeg API v globálních nastaveních: URL, zapnutí, záložní lokální FFmpeg a tlačítko Test API
+  + Nastavení externího FFmpeg API v globálních nastaveních včetně tlačítka Test API
+
 
 28.11.2026 (1.11.2)
 
-+ Přidaná stránka S3 storage v administraci: využití bucketů podle prefixů, růst, kontrola S3 proti databázi, největší objekty a zdraví S3 za 24 hodin
-+ Přidaný návrh stránky S3 monitoringu do katalogu /design
-+ Přidaná volba v /admin/users, která uživateli vynutí změnu hesla při příštím přihlášení, i bez nastavení nového hesla
-+ Přidaná obrazovka pro nastavení nového hesla s potvrzením, bez které se uživatel nedostane do aplikace
-* Tlačítko přihlášení přes QR kód je aktivní až po dokončení CAPTCHA
+  + Stránka S3 storage v administraci – využití a růst bucketů, kontrola proti databázi, největší objekty a zdraví S3
+  + Vynucení změny hesla při příštím přihlášení v `/admin/users` a obrazovka pro nastavení nového hesla
+
+  * Tlačítko přihlášení přes QR kód je aktivní až po dokončení CAPTCHA
+
 
 27.11.2026 (1.11.1)
 
-+ Přidané interaktivní návrhy hover karet, profilového menu a akcí obrázku do katalogu /design
-~ Kompaktní profilové karty s ošetřeným umístěním u okrajů okna
-~ Položka Profile je nejblíž spouštěči nabídky účtu, Logout je oddělený
-~ Sjednocené akce obrázku se sdíleným UI a dělené Copy s nabídkou Short, Portal a Raw URL
-* Odstraněné přebytečné scrollbary při zobrazení hover karty a v detailu obrázku
-* Opravený přepínač mřížky průhlednosti v náhledu před uploadem
-* Tlačítko Create zachovává rozměry a vzhled během vytváření pasty
+  + Kompaktní profilové karty, přeuspořádaná nabídka účtu a sjednocené akce obrázku s děleným tlačítkem Copy (Short, Portal, Raw URL)
+
+  * Odstraněné přebytečné scrollbary u hover karty a v detailu obrázku
+  * Opravený přepínač mřížky průhlednosti v náhledu před uploadem
+  * Tlačítko Create při vytváření pasty už nemění rozměry
+
 
 26.11.2026 (1.11.0)
 
-+ Přidané stažení konfigurací ShareX s vyplněným API klíčem v profilu
-+ Přidané zobrazení verzí frontendu a backendu v patičce
-* Opravené posouvání seznamu sociálních sítí a odsazení vyhledávacího pole
-* Opravené zobrazení počítadla a nabídky historie v Temp Mailu
+  + Stažení konfigurace ShareX s vyplněným API klíčem v profilu
+  + Verze frontendu a backendu v patičce
+
+  * Opravené posouvání seznamu sociálních sítí a odsazení vyhledávacího pole
+  * Opravené počítadlo a nabídka historie v Temp Mailu
+
 
 26.11.2026 (1.10.0)
 
-+ Přidaná stránka Changelog v administraci, která zobrazuje změny frontendu i backendu
-+ Přidaná nabídka účtu v postranní navigaci s profilovou fotkou, UID a odznakem role
-+ Přidané přihlášení přes QR kód s náhledem účtu na počítači a potvrzením na přihlášeném telefonu
+  + Stránka Changelog v administraci se změnami frontendu i backendu
+  + Nabídka účtu v postranní navigaci s profilovou fotkou, UID a rolí
+  + Přihlášení přes QR kód s potvrzením na přihlášeném telefonu
+
 
 25.11.2026 (1.9.0)
 
-+ Přidaná správa a sdílení alb s obrázky a videi
-+ Přidaná obnova odkazů na obrázky, pasty, krátké URL a balíčky souborů
-+ Přidané vkládání obrázků ze schránky do editoru
-* Opravené vyhledávání uživatelů
-* Skryté profilové fotky v galerii
+  + Správa a sdílení alb s obrázky a videi
+  + Obnova odkazů na obrázky, pasty, krátké URL a balíčky souborů
+  + Vkládání obrázků ze schránky do editoru
+
+  * Opravené vyhledávání uživatelů
+  * Profilové fotky se nezobrazují v galerii
+
 
 10.10.2026 (1.8.0)
 
-+ Přidané sledování úloh na pozadí v administraci
-~ Sjednocený vzhled ovládacích prvků aplikace
+  + Sledování úloh na pozadí v administraci
+  + Sjednocený vzhled ovládacích prvků aplikace
