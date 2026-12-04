@@ -114,7 +114,7 @@ function UserMini({ user }: { user: EmailEntry["createdBy"] }) {
     if (!user) return <span className="text-gray-500">—</span>;
 
     return (
-        <a href={"/user/" + user.username} className="inline-flex items-center gap-2 hover:text-blue-400">
+        <a href={"/profile/" + user.username} className="inline-flex items-center gap-2 hover:text-blue-400">
             {user.avatar ? (
                 <img src={user.avatar} alt={user.username} className="h-6 w-6 rounded-full border border-white/10 object-cover" />
             ) : (

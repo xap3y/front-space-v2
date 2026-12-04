@@ -37,7 +37,7 @@ export default function UserFinder() {
         }
 
         setUser(user);
-        router.push(`/user/${user.username}`)
+        router.push(`/profile/${user.username}`)
     }
 
     const handleSubmit = async (e: unknown) => {

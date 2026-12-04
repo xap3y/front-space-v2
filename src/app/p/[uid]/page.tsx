@@ -410,7 +410,7 @@ export default function Page() {
                                 <div className="flex items-center gap-2 text-white/80">
                                     <span className="text-white/60">by</span>
                                     <a
-                                        href={`/user/${paste.uploader.username}`}
+                                        href={`/profile/${paste.uploader.username}`}
                                         className="text-telegram font-semibold hover:underline break-all"
                                         onMouseLeave={handleMouseLeave}
                                         onMouseEnter={handleMouseEnter}

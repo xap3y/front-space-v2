@@ -253,7 +253,7 @@ export default function Page() {
                                                 onMouseEnter={handleMouseEnter}
                                                 onMouseLeave={handleMouseLeave}
                                                 className="font-bold underline text-telegram hover:underline"
-                                                href={`/user/${image.uploader.uid}`}
+                                                href={`/profile/${image.uploader.uid}`}
                                             >
                                                 {image.uploader.username}
                                             </a>

@@ -11,6 +11,8 @@ export interface UserObj {
     apiKey: string;
     passwordChangeRequired?: boolean;
     twoFactorSetupRequired?: boolean;
+    /** Set on profile cards: whether the public profile `/u/{username}` is turned on. */
+    publicProfile?: boolean;
     stats: {
         totalUploads: number;
         pastesCreated: number;

@@ -66,7 +66,7 @@ function UserBadge({ label, user }: { label: string; user?: any | null }) {
             <div className="leading-tight">
                 <div className="text-xs text-gray-400">{label}</div>
                 <div className="text-sm flex gap-2">
-                    <span className="text-white hover:text-blue-500 font-medium"><a href={"/user/" + user.username}>{user.username ?? "N/A"}</a></span>
+                    <span className="text-white hover:text-blue-500 font-medium"><a href={"/profile/" + user.username}>{user.username ?? "N/A"}</a></span>
                     {/*{user.role ? <span className="text-gray-400"> · {user.role}</span> : null}*/}
                     <div className={"flex flex-row items-center justify-center gap-2"}>
                         <span className="text-gray-400"> · </span>

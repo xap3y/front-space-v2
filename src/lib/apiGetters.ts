@@ -11,9 +11,9 @@ import {DiscordConnection} from "@/types/discord";
 export async function getUserApi(id: string): Promise<DefaultResponse> {
     console.log("Calling getUserApi with id: " + id)
 
-    // Public profile endpoint: works without login and never returns email, API key or password hash.
-    const data = await getValidatedResponse('/v1/user/profile/' + encodeURIComponent(id), true);
-    console.log("data is " + JSON.stringify(data))
+    // Profile card endpoint: never returns email, API key or password hash. The session is sent along
+    // so admins and the user themself also get hidden profiles.
+    const data = await getValidatedResponse('/v1/user/profile/' + encodeURIComponent(id));
     if (data.error) return data;
     /*const user = data["data"] as UserObj;
     user.createdAt = new Date(user.createdAt).toLocaleString()

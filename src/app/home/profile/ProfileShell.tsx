@@ -10,7 +10,7 @@ import TwoFactorClient from "./clients/TwoFactorClient";
 import PasswordClient from "./clients/PasswordClient";
 import EmailClient from "./clients/EmailClient";
 import Link from "next/link";
-import {PiShareNetworkBold} from "react-icons/pi";
+import {PiShareNetworkBold, PiUserCircleBold} from "react-icons/pi";
 
 type Props = { user: UserObj; discordContent: ReactNode };
 
@@ -66,6 +66,7 @@ export default function ProfileShell({user, discordContent}: Props) {
                     {discordContent}
                     <div className="mt-4 grid gap-2">
                         <Link href="/home/profile/socials" className="flex items-center justify-between box-primary px-4 py-3 text-sm text-zinc-300 transition hover:border-zinc-700 hover:text-white"><span className="flex items-center gap-2.5"><PiShareNetworkBold className="text-sky-400" />Social profiles</span><span className="text-xs text-zinc-600">Edit</span></Link>
+                        <Link href="/home/profile/public" className="flex items-center justify-between box-primary px-4 py-3 text-sm text-zinc-300 transition hover:border-zinc-700 hover:text-white"><span className="flex items-center gap-2.5"><PiUserCircleBold className="text-violet-400" />Public profile</span><span className="text-xs text-zinc-600">Edit</span></Link>
                         <Surface className="box-primary px-4 py-3 text-xs text-zinc-500">More integrations are available from the Connections page.</Surface>
                     </div>
                 </Surface>

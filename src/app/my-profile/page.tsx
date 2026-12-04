@@ -14,7 +14,7 @@ export default function Page() {
         if (!user && !loadingUser) {
             router.push('/login/')
         } else if (user) {
-            router.push('/user/' + user.uid)
+            router.push('/profile/' + user.uid)
         }
     }, [user, loadingUser])
 

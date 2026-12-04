@@ -14,6 +14,12 @@ type Props = {
     onClose: () => void;
     existingIds: string[];
     onAdd: (ids: string[]) => Promise<boolean>;
+    title?: string;
+    actionLabel?: string;
+    /** Why an item from `existingIds` cannot be picked again. */
+    existingHint?: string;
+    /** When false, private and password-protected uploads cannot be picked. */
+    allowProtected?: boolean;
 };
 
 const PAGE_SIZE = 24;
@@ -38,7 +44,9 @@ function Thumb({image}: {image: UploadedImagePage}) {
 }
 
 /** Dialog with a paged grid of the current user's uploads and multi-select. */
-export default function AlbumMediaPicker({open, onClose, existingIds, onAdd}: Props) {
+export default function AlbumMediaPicker({open, onClose, existingIds, onAdd, title = "Add media to album",
+                                             actionLabel = "Add to album", existingHint = "Already in this album",
+                                             allowProtected = true}: Props) {
     const [page, setPage] = useState(0);
     const [data, setData] = useState<ImageListResponse | null>(null);
     const [loading, setLoading] = useState(true);
@@ -81,7 +89,7 @@ export default function AlbumMediaPicker({open, onClose, existingIds, onAdd}: Pr
     };
 
     return (
-        <Dialog open={open} onClose={close} size="lg" title="Add media to album" footer={
+        <Dialog open={open} onClose={close} size="lg" title={title} footer={
             <>
                 <span className="mr-auto text-xs text-zinc-400">
                     {selected.length === 0 ? "Select uploads to add" : `${selected.length} selected`}
@@ -95,7 +103,7 @@ export default function AlbumMediaPicker({open, onClose, existingIds, onAdd}: Pr
                 {selected.length > 0 && <Button size="small" onClick={() => setSelected([])}>Clear</Button>}
                 <Button variant="primary" size="small" icon={<FaPlus/>} loading={adding}
                         disabled={selected.length === 0} onClick={add}>
-                    Add to album
+                    {actionLabel}
                 </Button>
             </>
         }>
@@ -111,13 +119,16 @@ export default function AlbumMediaPicker({open, onClose, existingIds, onAdd}: Pr
                 <>
                     <div className={`grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6 ${loading ? "opacity-50" : ""}`}>
                         {data.images.map(image => {
-                            const inAlbum = existingIds.includes(image.uniqueId);
+                            const existing = existingIds.includes(image.uniqueId);
+                            const blocked = !allowProtected && (image.requiresPassword || !image.public);
+                            const inAlbum = existing || blocked;
+                            const hint = existing ? existingHint : "Private or password protected";
                             const isSelected = selected.includes(image.uniqueId);
                             return (
                                 <div key={image.uniqueId} role="checkbox" aria-checked={isSelected || inAlbum}
                                      aria-disabled={inAlbum || undefined} tabIndex={inAlbum ? -1 : 0}
-                                     aria-label={`${image.uniqueId}.${image.type}${inAlbum ? " (already in album)" : ""}`}
-                                     title={inAlbum ? "Already in this album" : `${image.uniqueId}.${image.type}`}
+                                     aria-label={`${image.uniqueId}.${image.type}${inAlbum ? ` (${hint.toLowerCase()})` : ""}`}
+                                     title={inAlbum ? hint : `${image.uniqueId}.${image.type}`}
                                      onClick={() => !inAlbum && toggle(image.uniqueId)}
                                      onKeyDown={event => {
                                          if (!inAlbum && (event.key === " " || event.key === "Enter")) {
@@ -130,7 +141,7 @@ export default function AlbumMediaPicker({open, onClose, existingIds, onAdd}: Pr
                                              : isSelected ? "cursor-pointer ring-2 ring-blue-500" : "cursor-pointer hover:opacity-80"
                                      }`}>
                                     <Thumb image={image}/>
-                                    {(isSelected || inAlbum) && (
+                                    {(isSelected || existing) && (
                                         <span className={`absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full text-white ${inAlbum ? "bg-zinc-600" : "bg-blue-600"}`}>
                                             <FaCheck className="h-2.5 w-2.5"/>
                                         </span>

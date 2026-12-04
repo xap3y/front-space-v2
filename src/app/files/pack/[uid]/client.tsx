@@ -473,7 +473,7 @@ export function PackPageClient() {
                             {packInfo.uploader ? (
                                 <a
                                     className="font-bold underline text-telegram hover:underline"
-                                    href={`/user/${packInfo.uploader.username}`}
+                                    href={`/profile/${packInfo.uploader.username}`}
                                 >
                                     {packInfo.uploader.username}
                                 </a>

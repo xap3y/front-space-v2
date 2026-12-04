@@ -1,3 +1,10 @@
+04.12.2026 (1.17.0)
+
+  + Veřejný profil `/u/{username}` s bio, sociálními odkazy, vybranými alby a médii
+  + Nastavení veřejného profilu v `/home/profile/public` – zapnutí, bio a výběr alb a médií, které se na profilu zobrazí
+  + Karta uživatele se statistikami je nově na `/profile/{uid}` (staré `/user/{username}` přesměruje); skryté profily na ní vidí jen sám uživatel a admini
+
+
 04.12.2026 (1.16.1)
 
   + Historie zobrazení alba je v bočním panelu „Visits“ s počtem návštěv a otevírá se v dialogu místo tlačítka pod obsahem stránky

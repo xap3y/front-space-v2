@@ -102,7 +102,7 @@ export function UserProfile({ user }: Props) {
                         : <a onMouseEnter={handleMouseEnter}
                              onMouseLeave={handleMouseLeave}
                              className={"decoration-0 text-blue-600 font-bold"}
-                             href={"/user/" + user.invitor.username}
+                             href={"/profile/" + user.invitor.username}
                         >
                             {user.invitor.username + " (" + user.invitor.uid + ")"}
                         </a>
