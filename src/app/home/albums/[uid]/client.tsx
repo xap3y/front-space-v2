@@ -207,6 +207,8 @@ export default function AlbumManageClient() {
                         </div>
                     </Panel>
 
+                    <AlbumViewHistory albumId={album.uniqueId} visitCount={album.viewCount ?? 0}/>
+
                     <Panel title="Delete album">
                         <div className="flex items-center justify-between gap-3">
                             <p className="text-xs text-zinc-500">Uploaded files stay in your gallery.</p>
@@ -215,8 +217,6 @@ export default function AlbumManageClient() {
                     </Panel>
                 </aside>
             </div>
-
-            <AlbumViewHistory albumId={album.uniqueId} visitCount={album.viewCount ?? 0}/>
 
             <AlbumMediaPicker open={pickerOpen} onClose={() => setPickerOpen(false)}
                               existingIds={album.items.map(item => item.uniqueId)} onAdd={addItems}/>

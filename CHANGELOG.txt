@@ -1,3 +1,8 @@
+04.12.2026 (1.16.1)
+
+  + Historie zobrazení alba je v bočním panelu „Visits“ s počtem návštěv a otevírá se v dialogu místo tlačítka pod obsahem stránky
+
+
 03.12.2026 (1.16.0)
 
   + Nahrávání podporuje další formáty obrázků (APNG, PBM/PGM/PPM/PNM, XPM, PICT, DDS) a videí (MOD/TOD, DV, M1V, M2V, MPV)

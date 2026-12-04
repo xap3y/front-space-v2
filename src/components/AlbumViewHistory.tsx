@@ -2,8 +2,8 @@
 
 import {useEffect, useState} from "react";
 import {FaEye} from "react-icons/fa6";
-import HoverDiv from "@/components/HoverDiv";
-import Surface from "@/components/ui/Surface";
+import {Button, Panel} from "@/components/ui";
+import Dialog from "@/components/ui/Dialog";
 import Pagination from "@/components/ui/Pagination";
 import {albumRequest} from "@/lib/albums";
 import type {AlbumViewLog} from "@/types/album";
@@ -13,6 +13,7 @@ type PageResult = {content: AlbumViewLog[]; totalPages: number; totalElements: n
 /**
  * Owner-only visit history of an album. IP addresses and user agents appear only when the
  * owner holds the ALBUM_VIEW_IP / ALBUM_VIEW_UA permissions; the API leaves them out otherwise.
+ * Rendered as a sidebar panel with the visit count; the full history opens in a dialog.
  */
 export default function AlbumViewHistory({albumId, visitCount}: {albumId: string; visitCount: number}) {
     const [open, setOpen] = useState(false);
@@ -39,16 +40,20 @@ export default function AlbumViewHistory({albumId, visitCount}: {albumId: string
     }, [open, albumId, page]);
 
     return (
-        <section aria-label="Album view history" className="space-y-2 text-xs">
-            <div className="flex items-center gap-3">
-                <HoverDiv type="INFO" icon={<FaEye/>} onClick={() => setOpen(value => !value)} aria-expanded={open}
-                          className="px-3 py-1.5 text-xs">
-                    View history
-                </HoverDiv>
-                <span className="text-zinc-500">{visitCount} {visitCount === 1 ? "visit" : "visits"}</span>
-            </div>
-            {open && (
-                <Surface className="rounded-md border border-zinc-800 bg-black/20 p-3">
+        <>
+            <Panel title="Visits">
+                <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs text-zinc-500">
+                        <span className="text-lg font-semibold tabular-nums text-zinc-100">{visitCount}</span>{" "}
+                        {visitCount === 1 ? "visit" : "visits"} by others
+                    </p>
+                    <Button size="small" icon={<FaEye/>} onClick={() => setOpen(true)} aria-haspopup="dialog">
+                        View history
+                    </Button>
+                </div>
+            </Panel>
+            <Dialog open={open} onClose={() => setOpen(false)} size="lg" title="View history">
+                <div className="space-y-3 text-xs">
                     {error ? (
                         <p role="alert" className="py-2 text-red-400">{error}</p>
                     ) : loading ? (
@@ -87,8 +92,8 @@ export default function AlbumViewHistory({albumId, visitCount}: {albumId: string
                         </div>
                     )}
                     <Pagination page={page + 1} pages={pages} disabled={loading} onChange={nextPage => setPage(nextPage - 1)}/>
-                </Surface>
-            )}
-        </section>
+                </div>
+            </Dialog>
+        </>
     );
 }
