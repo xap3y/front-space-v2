@@ -2,6 +2,9 @@
   "name": "xap3y-space-v2",
   "version": "1.17.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "next dev -p 3000",
     "predev": "node scripts/patch-embed-visualizer.js",
@@ -18,7 +21,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.844.0",
     "@aws-sdk/s3-request-presigner": "^3.844.0",
-    "@next/third-parties": "^15.4.6",
+    "@next/third-parties": "^16.5.0",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
     "axios": "^1.9.0",
@@ -35,7 +38,7 @@
     "highlight.js": "^11.11.1",
     "jsqr": "^1.4.0",
     "mobx": "^6.13.6",
-    "next": "^16.3.0",
+    "next": "^16.5.0",
     "next-intl": "^4.13.6",
     "qrcode": "^1.5.4",
     "react": "^19.2.1",
@@ -61,13 +64,12 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.23",
     "postcss": "^8",
-    "postcss-hash-classname": "^0.4.0",
     "shiki": "^3.19.0",
     "tailwindcss": "^3.4.1",
     "tailwindcss-patch": "^8.6.1",
