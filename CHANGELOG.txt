@@ -1,3 +1,12 @@
+07.12.2026 (1.18.0)
+
+  + Nahrávání fotek a videí přímo do alba – soubory se neukládají do galerie a jdou rovnou do úložiště, s průběhem a opakováním neúspěšných
+  + Přepínač Guest uploads při vytvoření alba i ve správě alba – kdokoli s odkazem (a případně heslem) může nahrávat bez registrace a může připsat své jméno
+  + Stažení celého alba jako ZIP, který se připraví automaticky po dokončení nahrávání
+  + Prohlížeč fotek v albu s přejížděním prstem, přiblížením (roztažení prsty, dvojí klepnutí), zavřením tahem dolů nebo tlačítkem zpět a stažením originálu
+  + Sdílená stránka alba upravená pro mobily – hustá mřížka náhledů a tlačítka přes celou šířku
+
+
 04.12.2026 (1.17.0)
 
   + Veřejný profil `/u/{username}` s bio, sociálními odkazy, vybranými alby a médii

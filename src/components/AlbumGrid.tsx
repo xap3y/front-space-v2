@@ -1,25 +1,34 @@
 "use client";
 
 import {useEffect, useRef, useState} from "react";
-import {FaChevronLeft, FaChevronRight, FaLock, FaPlay, FaXmark} from "react-icons/fa6";
-import {FaExternalLinkAlt} from "react-icons/fa";
-import {Button, DeleteButton} from "@/components/ui";
+import {FaLock, FaPlay, FaTrash} from "react-icons/fa6";
+import {FaSpinner} from "react-icons/fa";
 import {isVideoFile} from "@/lib/core";
 import MediaImage from "@/components/MediaImage";
+import AlbumLightbox from "@/components/AlbumLightbox";
 import type {AlbumItem} from "@/types/album";
 
 export type AlbumGridProps = {
     items: AlbumItem[];
     onRemove?: (item: AlbumItem) => void;
     removingId?: string | null;
-    /** Tailwind grid-cols classes; defaults suit a full-width page. */
+    /** Tailwind grid-cols/gap classes; defaults to a dense phone-gallery grid. */
     columns?: string;
-    /** Called once each time an item is shown in the lightbox. */
+    /** Called once each time an item is shown in the viewer. */
     onView?: (item: AlbumItem) => void;
+    /** Downloads the original of an item from the viewer. */
+    onDownload?: (item: AlbumItem) => void;
 };
 
-/** Media grid with an image/video lightbox. Protected items link to their own page to unlock. */
-export function AlbumGrid({items, onRemove, removingId, columns = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4", onView}: AlbumGridProps) {
+/** Dense media grid with a swipeable full-screen viewer. Protected gallery items link to their own page. */
+export function AlbumGrid({
+    items,
+    onRemove,
+    removingId,
+    columns = "grid-cols-3 gap-0.5 sm:grid-cols-4 sm:gap-1 md:grid-cols-5 xl:grid-cols-6",
+    onView,
+    onDownload,
+}: AlbumGridProps) {
     const viewable = items.filter(item => !item.locked);
     const [active, setActive] = useState<number | null>(null);
     const current = active === null ? null : viewable[active];
@@ -29,106 +38,69 @@ export function AlbumGrid({items, onRemove, removingId, columns = "grid-cols-2 s
     useEffect(() => {
         if (current) onViewRef.current?.(current);
     }, [current?.uniqueId]); // eslint-disable-line react-hooks/exhaustive-deps
-    const step = (delta: number) => setActive(index => index === null ? null : (index + delta + viewable.length) % viewable.length);
 
+    // Keep the viewer valid when items are removed while it is open.
     useEffect(() => {
-        if (active === null) return;
-        const previous = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setActive(null);
-            if (event.key === "ArrowRight") step(1);
-            if (event.key === "ArrowLeft") step(-1);
-        };
-        window.addEventListener("keydown", onKey);
-        return () => {
-            document.body.style.overflow = previous;
-            window.removeEventListener("keydown", onKey);
-        };
+        if (active !== null && active >= viewable.length) setActive(viewable.length ? viewable.length - 1 : null);
     }, [active, viewable.length]);
 
     return (
         <>
-            <div className={`grid gap-2 sm:gap-3 ${columns}`}>
-                {items.map(item => {
-                    const video = isVideoFile(item.type);
-                    return (
-                        <div key={item.uniqueId} className="group relative aspect-square overflow-hidden rounded-md border border-zinc-800 bg-zinc-900">
-                            {item.locked ? (
-                                <a href={item.portalUrl} target="_blank" rel="noreferrer"
-                                   className="flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center text-[11px] text-zinc-500 hover:text-zinc-200">
-                                    <FaLock className="h-5 w-5 text-amber-300"/>
-                                    Protected · open to unlock
-                                </a>
-                            ) : (
-                                <div role="button" tabIndex={0} aria-label={`View ${item.description || item.uniqueId}`}
-                                     onClick={() => setActive(viewable.indexOf(item))}
-                                     onKeyDown={event => event.key === "Enter" && setActive(viewable.indexOf(item))}
-                                     className="h-full w-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400">
-                                    {video && !item.posterUrl ? (
-                                        <video src={`${item.rawUrl}#t=0.1`} muted playsInline preload="metadata"
-                                               className="pointer-events-none h-full w-full object-cover"/>
-                                    ) : (
-                                        <MediaImage type={video ? "jpg" : item.type} src={video ? item.posterUrl! : item.rawUrl}
-                                                    alt={item.description || item.uniqueId} loading="lazy"
-                                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"/>
-                                    )}
-                                    {video && (
-                                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                                            <span className="rounded-full bg-black/60 p-3"><FaPlay className="h-4 w-4 translate-x-px"/></span>
-                                        </span>
-                                    )}
-                                </div>
-                            )}
-                            {onRemove && (
-                                <div className="absolute right-1.5 top-1.5 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
-                                    <DeleteButton size="small" aria-label="Remove from album" title="Remove from album"
-                                                  loading={removingId === item.uniqueId}
-                                                  onClick={() => onRemove(item)}/>
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
-
-            {current && active !== null && (
-                <div role="dialog" aria-modal="true" aria-label="Media preview"
-                     className="fixed inset-0 z-[100] flex flex-col bg-black/95">
-                    <div className="flex items-center justify-between gap-2 p-3 text-xs text-zinc-400">
-                        <span className="tabular-nums">{active + 1} / {viewable.length}</span>
-                        <div className="flex gap-2">
-                            <Button size="small" iconOnly aria-label="Open original" icon={<FaExternalLinkAlt/>}
-                                    onClick={() => window.open(current.portalUrl, "_blank", "noopener")}/>
-                            <Button size="small" iconOnly aria-label="Close preview" icon={<FaXmark/>} onClick={() => setActive(null)}/>
-                        </div>
-                    </div>
-                    <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-2 sm:px-16"
-                         onClick={event => event.target === event.currentTarget && setActive(null)}>
-                        {isVideoFile(current.type) ? (
-                            <video key={current.uniqueId} src={current.rawUrl} poster={current.posterUrl ?? undefined}
-                                   controls autoPlay playsInline className="max-h-full max-w-full"/>
+            <ul className={`grid ${columns}`}>
+                {items.map(item => (
+                    <li key={item.uniqueId} className="group relative aspect-square overflow-hidden bg-zinc-900 sm:rounded-sm">
+                        {item.locked ? (
+                            <a href={item.portalUrl} target="_blank" rel="noreferrer"
+                               className="flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center text-[11px] text-zinc-500 hover:text-zinc-200">
+                                <FaLock className="h-5 w-5 text-amber-300"/>
+                                Protected · open to unlock
+                            </a>
                         ) : (
-                            <MediaImage key={current.uniqueId} type={current.type} src={current.rawUrl}
-                                        alt={current.description || current.uniqueId} className="max-h-full max-w-full rounded-lg object-contain"/>
+                            <button type="button" aria-label={`View ${item.originalName || item.description || item.uniqueId}`}
+                                    onClick={() => setActive(viewable.indexOf(item))}
+                                    className="block h-full w-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-300">
+                                <Tile item={item}/>
+                            </button>
                         )}
-                        {viewable.length > 1 && (
-                            <>
-                                <Button iconOnly aria-label="Previous" icon={<FaChevronLeft/>} onClick={() => step(-1)}
-                                        className="absolute left-2 top-1/2 hidden -translate-y-1/2 sm:inline-flex"/>
-                                <Button iconOnly aria-label="Next" icon={<FaChevronRight/>} onClick={() => step(1)}
-                                        className="absolute right-2 top-1/2 hidden -translate-y-1/2 sm:inline-flex"/>
-                            </>
+                        {onRemove && (
+                            <button type="button" onClick={() => onRemove(item)} disabled={removingId === item.uniqueId}
+                                    aria-label={item.source === "UPLOAD" ? "Delete file" : "Remove from album"}
+                                    title={item.source === "UPLOAD" ? "Delete file" : "Remove from album"}
+                                    className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-red-300 outline-none backdrop-blur transition-opacity hover:bg-red-950 focus-visible:ring-2 focus-visible:ring-red-400 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                                {removingId === item.uniqueId
+                                    ? <FaSpinner className="h-3 w-3 motion-safe:animate-spin" aria-hidden="true"/>
+                                    : <FaTrash className="h-3 w-3" aria-hidden="true"/>}
+                            </button>
                         )}
-                    </div>
-                    {(current.description || viewable.length > 1) && (
-                        <div className="flex items-center justify-between gap-3 border-t border-zinc-900 p-3">
-                            {viewable.length > 1 && <Button iconOnly aria-label="Previous" icon={<FaChevronLeft/>} onClick={() => step(-1)} className="sm:hidden"/>}
-                            <p className="min-w-0 flex-1 truncate text-center text-xs text-zinc-300">{current.description}</p>
-                            {viewable.length > 1 && <Button iconOnly aria-label="Next" icon={<FaChevronRight/>} onClick={() => step(1)} className="sm:hidden"/>}
-                        </div>
-                    )}
-                </div>
+                    </li>
+                ))}
+            </ul>
+
+            {active !== null && current && (
+                <AlbumLightbox items={viewable} index={active} onIndexChange={setActive}
+                               onClose={() => setActive(null)} onDownload={onDownload}/>
+            )}
+        </>
+    );
+}
+
+function Tile({item}: {item: AlbumItem}) {
+    const video = isVideoFile(item.type);
+    const still = item.thumbUrl ?? (video ? item.posterUrl : item.rawUrl);
+    return (
+        <>
+            {video && !still ? (
+                <video src={`${item.rawUrl}#t=0.1`} muted playsInline preload="metadata"
+                       className="pointer-events-none h-full w-full object-cover"/>
+            ) : (
+                <MediaImage type={item.thumbUrl || video ? "jpg" : item.type} src={still ?? undefined}
+                            alt={item.originalName || item.description || ""} loading="lazy" decoding="async" draggable={false}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"/>
+            )}
+            {video && (
+                <span className="pointer-events-none absolute bottom-1 left-1 rounded-full bg-black/60 p-1.5">
+                    <FaPlay className="h-2.5 w-2.5 translate-x-px" aria-hidden="true"/>
+                </span>
             )}
         </>
     );

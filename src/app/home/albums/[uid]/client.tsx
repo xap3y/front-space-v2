@@ -5,13 +5,15 @@ import {useCallback, useEffect, useState} from "react";
 import {useParams, useRouter} from "next/navigation";
 import {FaArrowLeft, FaLock, FaPlus} from "react-icons/fa6";
 import {FaExternalLinkAlt} from "react-icons/fa";
-import {Badge, Button, CopyButton, DeleteButton, EmptyState, Field, SecretField, Panel, SaveButton, Skeleton, Toolbar} from "@/components/ui";
+import {Badge, Button, CopyButton, DeleteButton, EmptyState, Field, SecretField, Panel, SaveButton, Skeleton, Toggle, Toolbar} from "@/components/ui";
 import {AlbumGrid} from "@/components/AlbumGrid";
+import AlbumUploader from "@/components/AlbumUploader";
+import AlbumZipButton from "@/components/AlbumZipButton";
 import AlbumMediaPicker from "@/components/AlbumMediaPicker";
 import AlbumViewHistory from "@/components/AlbumViewHistory";
 import {useUser} from "@/hooks/useUser";
 import {usePage} from "@/context/PageContext";
-import {albumRequest, getAlbumShareUrl} from "@/lib/albums";
+import {albumRequest, downloadAlbumUpload, getAlbumShareUrl} from "@/lib/albums";
 import {copyToClipboard, errorToast, okToast} from "@/lib/client";
 import type {AlbumItem, AlbumView} from "@/types/album";
 
@@ -28,7 +30,7 @@ export default function AlbumManageClient() {
     const [description, setDescription] = useState("");
     const [password, setPassword] = useState("");
     const [pickerOpen, setPickerOpen] = useState(false);
-    const [busy, setBusy] = useState<"details" | "password" | "delete" | null>(null);
+    const [busy, setBusy] = useState<"details" | "password" | "delete" | "guests" | null>(null);
     const [removingId, setRemovingId] = useState<string | null>(null);
 
     const base = `/${encodeURIComponent(uid)}`;
@@ -86,10 +88,29 @@ export default function AlbumManageClient() {
         }
     };
 
+    const setGuestUploads = (enabled: boolean) => run("guests", async () => {
+        if (!album) return;
+        await albumRequest(base, "PATCH", {name: album.name, description: album.description ?? "", anonymousUpload: enabled});
+        setAlbum(previous => previous && {...previous, anonymousUpload: enabled});
+        okToast(enabled ? "Guest uploads turned on" : "Guest uploads turned off");
+    });
+
+    const addUploaded = useCallback((item: AlbumItem) => {
+        setAlbum(previous => previous && {
+            ...previous,
+            items: [...previous.items.filter(existing => existing.uniqueId !== item.uniqueId), item],
+            zip: {status: "PENDING"},
+        });
+    }, []);
+
     const removeItem = async (item: AlbumItem) => {
+        const uploaded = item.source === "UPLOAD";
+        if (uploaded && !confirm(`Delete ${item.originalName || "this file"}? It is removed from storage for good.`)) return;
         setRemovingId(item.uniqueId);
         try {
-            apply(await albumRequest<AlbumView>(`${base}/items/${encodeURIComponent(item.uniqueId)}`, "DELETE"));
+            apply(await albumRequest<AlbumView>(uploaded
+                ? `${base}/uploads/${encodeURIComponent(item.uniqueId)}`
+                : `${base}/items/${encodeURIComponent(item.uniqueId)}`, "DELETE"));
         } catch (err: any) {
             errorToast(err.message);
         } finally {
@@ -98,7 +119,7 @@ export default function AlbumManageClient() {
     };
 
     const deleteAlbum = () => {
-        if (!confirm("Delete this album? Your uploaded files are kept.")) return;
+        if (!confirm("Delete this album? Files uploaded into it are deleted too; media from your gallery is kept.")) return;
         return run("delete", async () => {
             await albumRequest(base, "DELETE");
             okToast("Album deleted");
@@ -143,23 +164,32 @@ export default function AlbumManageClient() {
                         {album.passwordProtected
                             ? <Badge tone="warning"><FaLock className="mr-1 h-2.5 w-2.5"/>Password protected</Badge>
                             : <Badge tone="success">Anyone with the link</Badge>}
+                        {album.anonymousUpload && <Badge>Guest uploads</Badge>}
                     </div>
                 </div>
                 <Toolbar>
+                    <AlbumUploader albumId={album.uniqueId} password={null} askName={false} maxUploadBytes={album.maxUploadBytes}
+                                   onUploaded={addUploaded}/>
+                    <Button icon={<FaPlus/>} onClick={() => setPickerOpen(true)}>From gallery</Button>
+                    <AlbumZipButton albumId={album.uniqueId} password={null} zip={album.zip}
+                                    onZipChange={zip => setAlbum(previous => previous && {...previous, zip})}/>
                     <CopyButton onClick={() => copyToClipboard(shareUrl)}>Copy link</CopyButton>
                     <Button icon={<FaExternalLinkAlt/>} onClick={() => window.open(`/album/${album.uniqueId}`, "_blank", "noopener")}>Open</Button>
-                    <Button variant="primary" icon={<FaPlus/>} onClick={() => setPickerOpen(true)}>Add media</Button>
                 </Toolbar>
             </header>
 
             <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <section aria-label="Album items">
                     {album.items.length === 0 ? (
-                        <EmptyState title="This album is empty" description="Add images and videos from your uploads."
-                                    action={<Button variant="primary" icon={<FaPlus/>} onClick={() => setPickerOpen(true)}>Add media</Button>}/>
+                        <EmptyState title="This album is empty"
+                                    description="Upload photos straight into the album, or add images and videos from your gallery."
+                                    action={<Button icon={<FaPlus/>} onClick={() => setPickerOpen(true)}>From gallery</Button>}/>
                     ) : (
                         <AlbumGrid items={album.items} onRemove={removeItem} removingId={removingId}
-                                   columns="grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"/>
+                                   columns="grid-cols-3 gap-0.5 sm:grid-cols-4 sm:gap-1 xl:grid-cols-5"
+                                   onDownload={item => item.source === "UPLOAD"
+                                       ? downloadAlbumUpload(album.uniqueId, item.uniqueId, null).catch(err => errorToast(err.message))
+                                       : window.open(item.rawUrl, "_blank", "noopener")}/>
                     )}
                 </section>
 
@@ -204,6 +234,14 @@ export default function AlbumManageClient() {
                                 </SaveButton>
                             </div>
                             </form>
+                            <div className="space-y-1 border-t border-zinc-900 pt-3">
+                                <Toggle label="Guest uploads" checked={album.anonymousUpload} disabled={busy === "guests"}
+                                        onChange={setGuestUploads}/>
+                                <p className="text-xs text-zinc-500">
+                                    Anyone who can open the album can upload photos and videos into it, without an account.
+                                    Uploads count towards your limits.
+                                </p>
+                            </div>
                         </div>
                     </Panel>
 
@@ -211,7 +249,7 @@ export default function AlbumManageClient() {
 
                     <Panel title="Delete album">
                         <div className="flex items-center justify-between gap-3">
-                            <p className="text-xs text-zinc-500">Uploaded files stay in your gallery.</p>
+                            <p className="text-xs text-zinc-500">Files uploaded into the album are deleted; gallery media stays.</p>
                             <DeleteButton size="small" loading={busy === "delete"} onClick={deleteAlbum}>Delete</DeleteButton>
                         </div>
                     </Panel>

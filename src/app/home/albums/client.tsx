@@ -3,9 +3,9 @@
 import Link from "next/link";
 import {useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
-import {FaEye, FaLock, FaPlay, FaPlus} from "react-icons/fa6";
+import {FaCloudArrowUp, FaEye, FaLock, FaPlay, FaPlus} from "react-icons/fa6";
 import {MdPhotoLibrary} from "react-icons/md";
-import {Badge, Button, CopyButton, EmptyState, Field, SecretField} from "@/components/ui";
+import {Badge, Button, CopyButton, EmptyState, Field, SecretField, Toggle} from "@/components/ui";
 import Dialog from "@/components/ui/Dialog";
 import {useUser} from "@/hooks/useUser";
 import {usePage} from "@/context/PageContext";
@@ -40,6 +40,7 @@ export default function AlbumsPageClient() {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [password, setPassword] = useState("");
+    const [guestUploads, setGuestUploads] = useState(false);
 
     const allowed = hasPermission(user, "CREATE_ALBUMS");
 
@@ -59,7 +60,7 @@ export default function AlbumsPageClient() {
     const create = async () => {
         setBusy(true);
         try {
-            const album = await albumRequest<AlbumSummary>("", "POST", {name, description, password: password || null});
+            const album = await albumRequest<AlbumSummary>("", "POST", {name, description, password: password || null, anonymousUpload: guestUploads});
             okToast("Album created");
             router.push(`/home/albums/${album.uniqueId}`);
         } catch (error: any) {
@@ -83,7 +84,7 @@ export default function AlbumsPageClient() {
             <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 className="text-xl font-bold text-white md:text-2xl">Albums</h1>
-                    <p className="mt-1 text-xs text-zinc-500">Group your uploads and share them with a single link.</p>
+                    <p className="mt-1 text-xs text-zinc-500">Upload photos or group your media and share them with a single link.</p>
                 </div>
                 <Button variant="primary" icon={<FaPlus/>} onClick={() => setCreating(true)}>New album</Button>
             </header>
@@ -98,7 +99,7 @@ export default function AlbumsPageClient() {
                     ))}
                 </div>
             ) : albums.length === 0 ? (
-                <EmptyState title="No albums yet" description="Create an album, add your images and videos, and share one link."
+                <EmptyState title="No albums yet" description="Create an album, upload photos or add media from your gallery, and share one link."
                             action={<Button variant="primary" icon={<FaPlus/>} onClick={() => setCreating(true)}>New album</Button>}/>
             ) : (
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
@@ -120,6 +121,7 @@ export default function AlbumsPageClient() {
                                         <Badge>{album.itemCount} {album.itemCount === 1 ? "item" : "items"}</Badge>
                                         <Badge><FaEye className="mr-1 h-2.5 w-2.5" aria-hidden="true"/>{album.viewCount}<span className="sr-only"> visits</span></Badge>
                                         {album.passwordProtected && <Badge tone="warning"><FaLock className="mr-1 h-2.5 w-2.5"/>Password</Badge>}
+                                        {album.anonymousUpload && <Badge><FaCloudArrowUp className="mr-1 h-2.5 w-2.5" aria-hidden="true"/>Guests</Badge>}
                                     </div>
                                 </div>
                                 <div className="relative z-10">
@@ -153,6 +155,10 @@ export default function AlbumsPageClient() {
                            error={password.length > 0 && password.length < 3 ? "At least 3 characters." : undefined}
                            hint="Optional. Visitors will need it to open the album."/>
                 </form>
+                <div className="mt-4 space-y-1">
+                    <Toggle label="Guest uploads" checked={guestUploads} onChange={setGuestUploads}/>
+                    <p className="text-xs text-zinc-500">Anyone with the link can upload photos and videos, without an account.</p>
+                </div>
             </Dialog>
         </div>
     );
