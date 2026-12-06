@@ -12,6 +12,8 @@ export type AlbumSummary = {
     viewCount: number;
     /** Anyone with the link (and password) can upload files into the album. */
     anonymousUpload: boolean;
+    /** Visitors don't see who created the album or who uploaded its files. */
+    hideUploaders: boolean;
 };
 
 export type AlbumViewLog = {
@@ -78,12 +80,14 @@ export type AlbumView = {
     canEdit: boolean;
     createdAt: string;
     updatedAt: string;
-    ownerName: string;
+    /** Null for visitors of an album that hides its uploaders. */
+    ownerName?: string | null;
     ownerAvatar?: string | null;
     items: AlbumItem[];
     /** Present only for the album owner. */
     viewCount?: number | null;
     anonymousUpload: boolean;
+    hideUploaders: boolean;
     /** The viewer may upload files: the owner, or anyone when guest uploads are on. */
     canUpload: boolean;
     maxUploadBytes: number;

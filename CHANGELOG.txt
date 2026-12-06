@@ -1,3 +1,8 @@
+07.12.2026 (1.18.1)
+
+  + Přepínač Hide uploaders při vytvoření alba i ve správě alba – návštěvníci sdíleného odkazu neuvidí, kdo album založil ani kdo fotky nahrál; vlastník to vidí dál
+
+
 07.12.2026 (1.18.0)
 
   + Nahrávání fotek a videí přímo do alba – soubory se neukládají do galerie a jdou rovnou do úložiště, s průběhem a opakováním neúspěšných

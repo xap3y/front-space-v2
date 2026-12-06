@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
-import {FaCloudArrowUp, FaEye, FaLock, FaPlay, FaPlus} from "react-icons/fa6";
+import {FaCloudArrowUp, FaEye, FaLock, FaPlay, FaPlus, FaUserSecret} from "react-icons/fa6";
 import {MdPhotoLibrary} from "react-icons/md";
 import {Badge, Button, CopyButton, EmptyState, Field, SecretField, Toggle} from "@/components/ui";
 import Dialog from "@/components/ui/Dialog";
@@ -41,6 +41,7 @@ export default function AlbumsPageClient() {
     const [description, setDescription] = useState("");
     const [password, setPassword] = useState("");
     const [guestUploads, setGuestUploads] = useState(false);
+    const [hideUploaders, setHideUploaders] = useState(false);
 
     const allowed = hasPermission(user, "CREATE_ALBUMS");
 
@@ -60,7 +61,7 @@ export default function AlbumsPageClient() {
     const create = async () => {
         setBusy(true);
         try {
-            const album = await albumRequest<AlbumSummary>("", "POST", {name, description, password: password || null, anonymousUpload: guestUploads});
+            const album = await albumRequest<AlbumSummary>("", "POST", {name, description, password: password || null, anonymousUpload: guestUploads, hideUploaders});
             okToast("Album created");
             router.push(`/home/albums/${album.uniqueId}`);
         } catch (error: any) {
@@ -122,6 +123,7 @@ export default function AlbumsPageClient() {
                                         <Badge><FaEye className="mr-1 h-2.5 w-2.5" aria-hidden="true"/>{album.viewCount}<span className="sr-only"> visits</span></Badge>
                                         {album.passwordProtected && <Badge tone="warning"><FaLock className="mr-1 h-2.5 w-2.5"/>Password</Badge>}
                                         {album.anonymousUpload && <Badge><FaCloudArrowUp className="mr-1 h-2.5 w-2.5" aria-hidden="true"/>Guests</Badge>}
+                                        {album.hideUploaders && <Badge><FaUserSecret className="mr-1 h-2.5 w-2.5" aria-hidden="true"/>Hidden</Badge>}
                                     </div>
                                 </div>
                                 <div className="relative z-10">
@@ -158,6 +160,10 @@ export default function AlbumsPageClient() {
                 <div className="mt-4 space-y-1">
                     <Toggle label="Guest uploads" checked={guestUploads} onChange={setGuestUploads}/>
                     <p className="text-xs text-zinc-500">Anyone with the link can upload photos and videos, without an account.</p>
+                </div>
+                <div className="mt-3 space-y-1">
+                    <Toggle label="Hide uploaders" checked={hideUploaders} onChange={setHideUploaders}/>
+                    <p className="text-xs text-zinc-500">Visitors don&apos;t see who created the album or who uploaded the files.</p>
                 </div>
             </Dialog>
         </div>

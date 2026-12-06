@@ -88,7 +88,7 @@ export default function AlbumPage() {
 
     const count = album.items.length;
     const uploader = album.canUpload && (
-        <AlbumUploader albumId={album.uniqueId} password={unlockedWith} askName={!album.canEdit}
+        <AlbumUploader albumId={album.uniqueId} password={unlockedWith} askName={!album.canEdit && !album.hideUploaders}
                        maxUploadBytes={album.maxUploadBytes} onUploaded={addUploaded}
                        className="col-span-2 justify-center sm:col-span-1"/>
     );
@@ -103,11 +103,15 @@ export default function AlbumPage() {
                             <p className="mt-2 max-w-3xl whitespace-pre-line break-words text-sm text-zinc-400">{album.description}</p>
                         )}
                         <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
-                            {album.ownerAvatar
-                                ? <img src={album.ownerAvatar} alt="" className="h-5 w-5 rounded-full"/>
-                                : <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-800 text-[9px] uppercase text-zinc-300">{album.ownerName.slice(0, 2)}</span>}
-                            <span className="text-zinc-300">{album.ownerName}</span>
-                            <span aria-hidden="true">·</span>
+                            {album.ownerName && (
+                                <>
+                                    {album.ownerAvatar
+                                        ? <img src={album.ownerAvatar} alt="" className="h-5 w-5 rounded-full"/>
+                                        : <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-800 text-[9px] uppercase text-zinc-300">{album.ownerName.slice(0, 2)}</span>}
+                                    <span className="text-zinc-300">{album.ownerName}</span>
+                                    <span aria-hidden="true">·</span>
+                                </>
+                            )}
                             <span>{count} {count === 1 ? "item" : "items"}</span>
                             <span aria-hidden="true">·</span>
                             <time dateTime={album.createdAt}>{new Date(album.createdAt).toLocaleDateString()}</time>

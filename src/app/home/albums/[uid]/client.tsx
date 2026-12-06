@@ -30,7 +30,7 @@ export default function AlbumManageClient() {
     const [description, setDescription] = useState("");
     const [password, setPassword] = useState("");
     const [pickerOpen, setPickerOpen] = useState(false);
-    const [busy, setBusy] = useState<"details" | "password" | "delete" | "guests" | null>(null);
+    const [busy, setBusy] = useState<"details" | "password" | "delete" | "guests" | "hide" | null>(null);
     const [removingId, setRemovingId] = useState<string | null>(null);
 
     const base = `/${encodeURIComponent(uid)}`;
@@ -93,6 +93,13 @@ export default function AlbumManageClient() {
         await albumRequest(base, "PATCH", {name: album.name, description: album.description ?? "", anonymousUpload: enabled});
         setAlbum(previous => previous && {...previous, anonymousUpload: enabled});
         okToast(enabled ? "Guest uploads turned on" : "Guest uploads turned off");
+    });
+
+    const setHideUploaders = (enabled: boolean) => run("hide", async () => {
+        if (!album) return;
+        await albumRequest(base, "PATCH", {name: album.name, description: album.description ?? "", hideUploaders: enabled});
+        setAlbum(previous => previous && {...previous, hideUploaders: enabled});
+        okToast(enabled ? "Uploaders are hidden from visitors" : "Uploaders are shown to visitors");
     });
 
     const addUploaded = useCallback((item: AlbumItem) => {
@@ -165,6 +172,7 @@ export default function AlbumManageClient() {
                             ? <Badge tone="warning"><FaLock className="mr-1 h-2.5 w-2.5"/>Password protected</Badge>
                             : <Badge tone="success">Anyone with the link</Badge>}
                         {album.anonymousUpload && <Badge>Guest uploads</Badge>}
+                        {album.hideUploaders && <Badge>Uploaders hidden</Badge>}
                     </div>
                 </div>
                 <Toolbar>
@@ -240,6 +248,14 @@ export default function AlbumManageClient() {
                                 <p className="text-xs text-zinc-500">
                                     Anyone who can open the album can upload photos and videos into it, without an account.
                                     Uploads count towards your limits.
+                                </p>
+                            </div>
+                            <div className="space-y-1 border-t border-zinc-900 pt-3">
+                                <Toggle label="Hide uploaders" checked={album.hideUploaders} disabled={busy === "hide"}
+                                        onChange={setHideUploaders}/>
+                                <p className="text-xs text-zinc-500">
+                                    Visitors don&apos;t see who created the album or who uploaded the files. You still see it here.
+                                    The album can&apos;t be shown on your public profile.
                                 </p>
                             </div>
                         </div>

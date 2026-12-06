@@ -169,11 +169,13 @@ export default function PublicProfileClient({username}: {username: string}) {
                                             <li key={album.uniqueId} className="flex items-center justify-between gap-2 rounded-md px-1 py-1.5">
                                                 <div className="min-w-0">
                                                     <Toggle label={album.name} checked={checked}
-                                                            disabled={busy !== null || (album.passwordProtected && !checked)}
+                                                            disabled={busy !== null || ((album.passwordProtected || album.hideUploaders) && !checked)}
                                                             onChange={value => toggleAlbum(album, value)}/>
                                                 </div>
                                                 {album.passwordProtected
                                                     ? <Badge tone="warning"><FaLock className="mr-1 h-2.5 w-2.5"/>Password</Badge>
+                                                    : album.hideUploaders
+                                                    ? <Badge>Uploaders hidden</Badge>
                                                     : <span className="shrink-0 text-[11px] text-zinc-500">{album.itemCount} {album.itemCount === 1 ? "item" : "items"}</span>}
                                             </li>
                                         );
