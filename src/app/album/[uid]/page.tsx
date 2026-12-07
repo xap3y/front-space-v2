@@ -4,7 +4,7 @@ import {useParams} from "next/navigation";
 import {useCallback, useEffect, useState} from "react";
 import {FaLock, FaPen} from "react-icons/fa6";
 import LoadingPage from "@/components/LoadingPage";
-import {AlbumGrid} from "@/components/AlbumGrid";
+import AlbumContentView from "@/components/AlbumContentView";
 import AlbumUploader from "@/components/AlbumUploader";
 import AlbumZipButton from "@/components/AlbumZipButton";
 import {Button, CopyButton, EmptyState, SecretField} from "@/components/ui";
@@ -138,10 +138,10 @@ export default function AlbumPage() {
                 ? (
                     <div className="px-3 sm:px-0">
                         <EmptyState title="This album is empty"
-                                    description={album.canUpload ? "Be the first to add photos." : "Nothing has been added yet."}/>
+                                    description={album.canUpload ? "Be the first to add photos or files." : "Nothing has been added yet."}/>
                     </div>
                 )
-                : <AlbumGrid items={album.items}
+                : <AlbumContentView items={album.items}
                              onDownload={item => item.source === "UPLOAD"
                                  ? downloadAlbumUpload(album.uniqueId, item.uniqueId, unlockedWith)
                                      .catch(err => errorToast(err instanceof Error ? err.message : "Download failed"))

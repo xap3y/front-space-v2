@@ -1,3 +1,9 @@
+07.12.2026 (1.19.0)
+
+  + Album je seřazené podle data pořízení fotek a videí (jinak podle data nahrání) s přepínačem Oldest / Newest; datum je vidět i v prohlížeči fotek
+  + Do alba jde nahrát jakýkoli soubor (PDF, dokumenty, archivy…) – ostatní soubory jsou v oddílu Files pod fotkami, dají se stáhnout jednotlivě a jsou i v ZIPu
+
+
 07.12.2026 (1.18.1)
 
   + Přepínač Hide uploaders při vytvoření alba i ve správě alba – návštěvníci sdíleného odkazu neuvidí, kdo album založil ani kdo fotky nahrál; vlastník to vidí dál

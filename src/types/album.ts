@@ -47,6 +47,10 @@ export type AlbumItem = {
     height?: number | null;
     originalName?: string | null;
     uploaderName?: string | null;
+    /** MEDIA: photo or video shown in the grid. FILE: any other file, download only (no rawUrl). */
+    kind: "MEDIA" | "FILE";
+    /** When it was taken, or else uploaded; the album is sorted by it. */
+    date?: string | null;
 };
 
 export type ZipStatus = "EMPTY" | "PENDING" | "BUILDING" | "READY" | "FAILED";

@@ -6,7 +6,7 @@ import {useParams, useRouter} from "next/navigation";
 import {FaArrowLeft, FaLock, FaPlus} from "react-icons/fa6";
 import {FaExternalLinkAlt} from "react-icons/fa";
 import {Badge, Button, CopyButton, DeleteButton, EmptyState, Field, SecretField, Panel, SaveButton, Skeleton, Toggle, Toolbar} from "@/components/ui";
-import {AlbumGrid} from "@/components/AlbumGrid";
+import AlbumContentView from "@/components/AlbumContentView";
 import AlbumUploader from "@/components/AlbumUploader";
 import AlbumZipButton from "@/components/AlbumZipButton";
 import AlbumMediaPicker from "@/components/AlbumMediaPicker";
@@ -190,10 +190,10 @@ export default function AlbumManageClient() {
                 <section aria-label="Album items">
                     {album.items.length === 0 ? (
                         <EmptyState title="This album is empty"
-                                    description="Upload photos straight into the album, or add images and videos from your gallery."
+                                    description="Upload photos and files straight into the album, or add images and videos from your gallery."
                                     action={<Button icon={<FaPlus/>} onClick={() => setPickerOpen(true)}>From gallery</Button>}/>
                     ) : (
-                        <AlbumGrid items={album.items} onRemove={removeItem} removingId={removingId}
+                        <AlbumContentView items={album.items} onRemove={removeItem} removingId={removingId}
                                    columns="grid-cols-3 gap-0.5 sm:grid-cols-4 sm:gap-1 xl:grid-cols-5"
                                    onDownload={item => item.source === "UPLOAD"
                                        ? downloadAlbumUpload(album.uniqueId, item.uniqueId, null).catch(err => errorToast(err.message))

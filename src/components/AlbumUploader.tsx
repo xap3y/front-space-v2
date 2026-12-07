@@ -5,7 +5,6 @@ import {FaCheck, FaChevronDown, FaChevronUp, FaCloudArrowUp, FaRotateRight, FaTr
 import {FaSpinner} from "react-icons/fa";
 import {Button, Field} from "@/components/ui";
 import Dialog from "@/components/ui/Dialog";
-import {extensionOf, isImageType, isVideoFile} from "@/lib/core";
 import {finishAlbumUploads, formatBytes, uploadAlbumFile} from "@/lib/albums";
 import type {AlbumItem} from "@/types/album";
 
@@ -17,7 +16,7 @@ type Task = {
     status: Status;
     progress: number;
     error?: string;
-    /** Rejected before upload (type or size); retrying would not help. */
+    /** Rejected before upload (size); retrying would not help. */
     fatal?: boolean;
 };
 
@@ -41,7 +40,7 @@ export type AlbumUploaderProps = {
 let nextTaskId = 1;
 
 /** Upload button with a progress sheet. Files go straight into the album, never into a gallery. */
-export default function AlbumUploader({albumId, password, askName, maxUploadBytes, onUploaded, onBatchFinished, label = "Upload photos", className}: AlbumUploaderProps) {
+export default function AlbumUploader({albumId, password, askName, maxUploadBytes, onUploaded, onBatchFinished, label = "Upload", className}: AlbumUploaderProps) {
     const input = useRef<HTMLInputElement>(null);
     const [tasks, setTasks] = useState<Task[]>([]);
     const [expanded, setExpanded] = useState(false);
@@ -106,10 +105,7 @@ export default function AlbumUploader({albumId, password, askName, maxUploadByte
     const addFiles = (files: FileList | null) => {
         if (!files?.length) return;
         const added: Task[] = Array.from(files).map(file => {
-            const extension = extensionOf(file.name);
-            const supported = (isImageType(extension) && extension !== "svg") || isVideoFile(extension);
-            const error = !supported ? "Only photos and videos can be uploaded"
-                : file.size > maxUploadBytes ? `Larger than ${formatBytes(maxUploadBytes)}`
+            const error = file.size > maxUploadBytes ? `Larger than ${formatBytes(maxUploadBytes)}`
                 : file.size === 0 ? "The file is empty" : undefined;
             return {id: nextTaskId++, file, status: error ? "failed" : "queued", progress: 0, error, fatal: !!error};
         });
@@ -145,7 +141,7 @@ export default function AlbumUploader({albumId, password, askName, maxUploadByte
 
     return (
         <>
-            <input ref={input} type="file" multiple accept="image/*,video/*" className="hidden"
+            <input ref={input} type="file" multiple className="hidden"
                    onChange={event => addFiles(event.target.files)}/>
             <Button variant="primary" icon={<FaCloudArrowUp/>} onClick={pick} className={className}>{label}</Button>
 
@@ -163,7 +159,7 @@ export default function AlbumUploader({albumId, password, askName, maxUploadByte
                            name="uploader-name" hint="Optional. Shown next to the photos you upload."/>
                 </form>
                 <p className="mt-3 text-xs text-zinc-500">
-                    Photos and videos up to {formatBytes(maxUploadBytes)} each. Everyone with the link will see them.
+                    Photos, videos and any other files up to {formatBytes(maxUploadBytes)} each. Everyone with the link will see them.
                 </p>
             </Dialog>
 

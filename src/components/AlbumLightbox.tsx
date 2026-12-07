@@ -261,7 +261,9 @@ export default function AlbumLightbox({items, index, onIndexChange, onClose, onD
                     <div className="min-w-0 flex-1 pl-1">
                         <p className="text-sm font-medium tabular-nums">{index + 1} / {items.length}</p>
                         <p className="truncate text-[11px] text-zinc-400">
-                            {name}{current.uploaderName ? ` · ${current.uploaderName}` : ""}
+                            {name}
+                            {current.date ? ` · ${new Date(current.date).toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"})}` : ""}
+                            {current.uploaderName ? ` · ${current.uploaderName}` : ""}
                         </p>
                     </div>
                     <div className={`flex shrink-0 items-center gap-1 ${chrome ? "pointer-events-auto" : ""}`}>
