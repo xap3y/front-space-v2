@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useRef, useState} from "react";
+import {type ReactNode, useEffect, useRef, useState} from "react";
 import {FaLock, FaPlay, FaTrash} from "react-icons/fa6";
 import {FaSpinner} from "react-icons/fa";
 import {isVideoFile} from "@/lib/core";
@@ -8,8 +8,17 @@ import MediaImage from "@/components/MediaImage";
 import AlbumLightbox from "@/components/AlbumLightbox";
 import type {AlbumItem} from "@/types/album";
 
+/** A titled part of the grid, e.g. one year or month. */
+export type AlbumGridSection = {
+    key: string;
+    header: ReactNode;
+    items: AlbumItem[];
+};
+
 export type AlbumGridProps = {
     items: AlbumItem[];
+    /** Splits the grid into titled sections; the viewer still swipes across all of them. */
+    sections?: AlbumGridSection[];
     onRemove?: (item: AlbumItem) => void;
     removingId?: string | null;
     /** Tailwind grid-cols/gap classes; defaults to a dense phone-gallery grid. */
@@ -23,13 +32,15 @@ export type AlbumGridProps = {
 /** Dense media grid with a swipeable full-screen viewer. Protected gallery items link to their own page. */
 export function AlbumGrid({
     items,
+    sections,
     onRemove,
     removingId,
     columns = "grid-cols-3 gap-0.5 sm:grid-cols-4 sm:gap-1 md:grid-cols-5 xl:grid-cols-6",
     onView,
     onDownload,
 }: AlbumGridProps) {
-    const viewable = items.filter(item => !item.locked);
+    const groups: AlbumGridSection[] = sections ?? [{key: "all", header: null, items}];
+    const viewable = groups.flatMap(group => group.items).filter(item => !item.locked);
     const [active, setActive] = useState<number | null>(null);
     const current = active === null ? null : viewable[active];
     const onViewRef = useRef(onView);
@@ -46,35 +57,40 @@ export function AlbumGrid({
 
     return (
         <>
-            <ul className={`grid ${columns}`}>
-                {items.map(item => (
-                    <li key={item.uniqueId} className="group relative aspect-square overflow-hidden bg-zinc-900 sm:rounded-sm">
-                        {item.locked ? (
-                            <a href={item.portalUrl} target="_blank" rel="noreferrer"
-                               className="flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center text-[11px] text-zinc-500 hover:text-zinc-200">
-                                <FaLock className="h-5 w-5 text-amber-300"/>
-                                Protected · open to unlock
-                            </a>
-                        ) : (
-                            <button type="button" aria-label={`View ${item.originalName || item.description || item.uniqueId}`}
-                                    onClick={() => setActive(viewable.indexOf(item))}
-                                    className="block h-full w-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-300">
-                                <Tile item={item}/>
-                            </button>
-                        )}
-                        {onRemove && (
-                            <button type="button" onClick={() => onRemove(item)} disabled={removingId === item.uniqueId}
-                                    aria-label={item.source === "UPLOAD" ? "Delete file" : "Remove from album"}
-                                    title={item.source === "UPLOAD" ? "Delete file" : "Remove from album"}
-                                    className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-red-300 outline-none backdrop-blur transition-opacity hover:bg-red-950 focus-visible:ring-2 focus-visible:ring-red-400 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
-                                {removingId === item.uniqueId
-                                    ? <FaSpinner className="h-3 w-3 motion-safe:animate-spin" aria-hidden="true"/>
-                                    : <FaTrash className="h-3 w-3" aria-hidden="true"/>}
-                            </button>
-                        )}
-                    </li>
-                ))}
-            </ul>
+            {groups.map(group => (
+                <div key={group.key}>
+                    {group.header}
+                    <ul className={`grid ${columns}`}>
+                        {group.items.map(item => (
+                            <li key={item.uniqueId} className="group relative aspect-square overflow-hidden bg-zinc-900 sm:rounded-sm">
+                                {item.locked ? (
+                                    <a href={item.portalUrl} target="_blank" rel="noreferrer"
+                                       className="flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center text-[11px] text-zinc-500 hover:text-zinc-200">
+                                        <FaLock className="h-5 w-5 text-amber-300"/>
+                                        Protected · open to unlock
+                                    </a>
+                                ) : (
+                                    <button type="button" aria-label={`View ${item.originalName || item.description || item.uniqueId}`}
+                                            onClick={() => setActive(viewable.indexOf(item))}
+                                            className="block h-full w-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-300">
+                                        <Tile item={item}/>
+                                    </button>
+                                )}
+                                {onRemove && (
+                                    <button type="button" onClick={() => onRemove(item)} disabled={removingId === item.uniqueId}
+                                            aria-label={item.source === "UPLOAD" ? "Delete file" : "Remove from album"}
+                                            title={item.source === "UPLOAD" ? "Delete file" : "Remove from album"}
+                                            className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-red-300 outline-none backdrop-blur transition-opacity hover:bg-red-950 focus-visible:ring-2 focus-visible:ring-red-400 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                                        {removingId === item.uniqueId
+                                            ? <FaSpinner className="h-3 w-3 motion-safe:animate-spin" aria-hidden="true"/>
+                                            : <FaTrash className="h-3 w-3" aria-hidden="true"/>}
+                                    </button>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
 
             {active !== null && current && (
                 <AlbumLightbox items={viewable} index={active} onIndexChange={setActive}

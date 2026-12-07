@@ -7,6 +7,7 @@ import {FaArrowLeft, FaLock, FaPlus} from "react-icons/fa6";
 import {FaExternalLinkAlt} from "react-icons/fa";
 import {Badge, Button, CopyButton, DeleteButton, EmptyState, Field, SecretField, Panel, SaveButton, Skeleton, Toggle, Toolbar} from "@/components/ui";
 import AlbumContentView from "@/components/AlbumContentView";
+import AlbumDocuments from "@/components/AlbumDocuments";
 import AlbumUploader from "@/components/AlbumUploader";
 import AlbumZipButton from "@/components/AlbumZipButton";
 import AlbumMediaPicker from "@/components/AlbumMediaPicker";
@@ -179,6 +180,9 @@ export default function AlbumManageClient() {
                     <AlbumUploader albumId={album.uniqueId} password={null} askName={false} maxUploadBytes={album.maxUploadBytes}
                                    onUploaded={addUploaded}/>
                     <Button icon={<FaPlus/>} onClick={() => setPickerOpen(true)}>From gallery</Button>
+                    <AlbumDocuments items={album.items} onRemove={removeItem} removingId={removingId}
+                                    onDownload={item => downloadAlbumUpload(album.uniqueId, item.uniqueId, null)
+                                        .catch(err => errorToast(err.message))}/>
                     <AlbumZipButton albumId={album.uniqueId} password={null} zip={album.zip}
                                     onZipChange={zip => setAlbum(previous => previous && {...previous, zip})}/>
                     <CopyButton onClick={() => copyToClipboard(shareUrl)}>Copy link</CopyButton>

@@ -5,6 +5,7 @@ import {useCallback, useEffect, useState} from "react";
 import {FaLock, FaPen} from "react-icons/fa6";
 import LoadingPage from "@/components/LoadingPage";
 import AlbumContentView from "@/components/AlbumContentView";
+import AlbumDocuments from "@/components/AlbumDocuments";
 import AlbumUploader from "@/components/AlbumUploader";
 import AlbumZipButton from "@/components/AlbumZipButton";
 import {Button, CopyButton, EmptyState, SecretField} from "@/components/ui";
@@ -87,6 +88,11 @@ export default function AlbumPage() {
     }
 
     const count = album.items.length;
+    const hasMedia = album.items.some(item => item.kind !== "FILE");
+    const download = (item: AlbumItem) => item.source === "UPLOAD"
+        ? downloadAlbumUpload(album.uniqueId, item.uniqueId, unlockedWith)
+            .catch(err => errorToast(err instanceof Error ? err.message : "Download failed"))
+        : window.open(item.rawUrl, "_blank", "noopener");
     const uploader = album.canUpload && (
         <AlbumUploader albumId={album.uniqueId} password={unlockedWith} askName={!album.canEdit && !album.hideUploaders}
                        maxUploadBytes={album.maxUploadBytes} onUploaded={addUploaded}
@@ -119,6 +125,7 @@ export default function AlbumPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>*]:min-w-0">
                         {uploader}
+                        <AlbumDocuments items={album.items} onDownload={download} className="justify-center"/>
                         <AlbumZipButton albumId={album.uniqueId} password={unlockedWith} zip={album.zip}
                                         onZipChange={zip => setAlbum(previous => previous && {...previous, zip})}
                                         className="justify-center"/>
@@ -141,11 +148,10 @@ export default function AlbumPage() {
                                     description={album.canUpload ? "Be the first to add photos or files." : "Nothing has been added yet."}/>
                     </div>
                 )
+                : !hasMedia
+                ? <p className="px-3 text-sm text-zinc-500 sm:px-0">This album has documents only – open them with the Documents button.</p>
                 : <AlbumContentView items={album.items}
-                             onDownload={item => item.source === "UPLOAD"
-                                 ? downloadAlbumUpload(album.uniqueId, item.uniqueId, unlockedWith)
-                                     .catch(err => errorToast(err instanceof Error ? err.message : "Download failed"))
-                                 : window.open(item.rawUrl, "_blank", "noopener")}
+                             onDownload={download}
                              onView={item => {
                                  // Fire-and-forget: a failed log must never interrupt viewing.
                                  albumRequest(`/${encodeURIComponent(album.uniqueId)}/items/${encodeURIComponent(item.uniqueId)}/view`,

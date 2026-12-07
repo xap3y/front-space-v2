@@ -1,3 +1,9 @@
+07.12.2026 (1.20.0)
+
+  + Fotky a videa v albu jsou rozdělené po rocích a měsících jako v knihovně fotek na iPhonu; název měsíce zůstává při posouvání nahoře a prohlížeč fotek jde projíždět napříč celým albem
+  + Dokumenty v albu se otevírají tlačítkem Documents v hlavičce alba místo oddílu Files pod fotkami – prohlížeč ve stylu Google Drive s vyhledáváním, řazením podle názvu, data a velikosti a zobrazením v seznamu nebo mřížce
+
+
 07.12.2026 (1.19.0)
 
   + Album je seřazené podle data pořízení fotek a videí (jinak podle data nahrání) s přepínačem Oldest / Newest; datum je vidět i v prohlížeči fotek
