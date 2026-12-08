@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   devIndicators: false,
   compress: true,
+  // Browser code builds public R2 links, so it needs the bucket folder too (inlined at build time).
+  env: {
+    NEXT_PUBLIC_S3_KEY_PREFIX: process.env.S3_KEY_PREFIX ?? "",
+  },
   experimental: {
     turbopackFileSystemCacheForBuild: true,
     // The CLI checker can lose captured stdout in sandboxed/container builds,

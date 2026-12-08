@@ -26,8 +26,11 @@ export function getApiUrl() {
     return process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8012";
 }
 
+/** Public R2 address of this environment's bucket folder (S3_KEY_PREFIX). */
 export function getStorageUrl() {
-    return process.env.NEXT_PUBLIC_STORAGE_URL || "http://127.0.0.1:8012";
+    const base = (process.env.NEXT_PUBLIC_STORAGE_URL || "http://127.0.0.1:8012").replace(/\/+$/, "");
+    const folder = (process.env.NEXT_PUBLIC_S3_KEY_PREFIX ?? "").trim().replace(/^\/+|\/+$/g, "");
+    return folder ? `${base}/${folder}` : base;
 }
 
 export function getR2VideoUrl(kind: "media" | "files", uniqueId: string) {

@@ -1,6 +1,6 @@
 {
   "name": "xap3y-space-v2",
-  "version": "1.20.5",
+  "version": "1.20.6",
   "private": true,
   "engines": {
     "node": "26.x"

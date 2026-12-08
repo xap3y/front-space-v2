@@ -1,3 +1,8 @@
+08.12.2026 (1.20.6)
+
+  * Otevření, náhled a kopírování odkazu na soubor v packu (`/files/pack`, `/files`, `/home/files`) míří do složky bucketu podle `S3_KEY_PREFIX` místo chyby File Not Found
+
+
 08.12.2026 (1.20.5)
 
   + Nahrávání do cloudu, přehrávání videí z R2 a stahování PDF z MUNI používají složku bucketu podle `S3_KEY_PREFIX` stejně jako backend
