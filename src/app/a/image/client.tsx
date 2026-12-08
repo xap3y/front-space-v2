@@ -178,7 +178,13 @@ export default function ImageUploader() {
         validateIt();
     }, [debouncedApiKey]);
 
+    const uploadAbortRef = useRef<AbortController | null>(null);
+
     const cancelUpload = () => {
+        // Stop the request itself, otherwise the image would still be published and opened.
+        uploadAbortRef.current?.abort();
+        uploadAbortRef.current = null;
+        submittingRef.current = false;
         setFile(null);
         setDescription("");
         setPassword("");
@@ -235,7 +241,8 @@ export default function ImageUploader() {
         if (description) formData.append("desc", description)
         if (customUid && customUid.length > 5) formData.append("uniqueId", customUid)
         // check if expirYDate is after date.now()
-        if (expiryDate && expiryDate.getTime() > Date.now()) formData.append("expiryDate", expiryDate.getTime() + "");
+        // The API takes the lifetime in milliseconds from now.
+        if (expiryDate && expiryDate.getTime() > Date.now()) formData.append("expiryDate", String(expiryDate.getTime() - Date.now()));
 
         let uploadedImg;
 
@@ -243,7 +250,7 @@ export default function ImageUploader() {
 
         let selectedCallServer;
 
-        if ((fileExtension == "dng" || fileExtension == "heic" || fileExtension == "heif") && selected.type == CallServerEnum.UNKNOWN) {
+        if ((fileExtension == "dng" || fileExtension == "heic" || fileExtension == "heif" || fileExtension == "svg") && selected.type == CallServerEnum.UNKNOWN) {
             selectedCallServer = callServers[callServers.length-1];
             infoToast("Using API call server for this file type", 500)
         } else if (selected.type == CallServerEnum.UNKNOWN) {
@@ -252,23 +259,29 @@ export default function ImageUploader() {
             selectedCallServer = selected;
         }
 
+        const abort = new AbortController();
+        uploadAbortRef.current = abort;
         try {
           if (selectedCallServer.type == CallServerEnum.S3) {
             uploadedImg = await uploadImageBucket(formData, apiKey, selectedCallServer, (progress) => {
                 setUploadProgress(progress);
-            }, (speed) => {setUploadSpeed(speed)});
+            }, (speed) => {setUploadSpeed(speed)}, abort.signal);
           } else {
             uploadedImg = await uploadImage(formData, apiKey, selectedCallServer, (progress) => {
                 setUploadProgress(progress);
-            }, (speed) => {setUploadSpeed(speed)});
+            }, (speed) => {setUploadSpeed(speed)}, abort.signal);
           }
         } catch (err) {
+            if (abort.signal.aborted) return;
             const message = err instanceof Error ? err.message : "Failed to upload image";
             setUploadError(message);
             errorToast(message);
             resetUpload();
             return;
+        } finally {
+            if (uploadAbortRef.current === abort) uploadAbortRef.current = null;
         }
+        if (abort.signal.aborted) return;
 
         if (uploadedImg.uploader) uploadedImg.uploader.createdAt = new Date(uploadedImg.uploader.createdAt).toLocaleString()
         uploadedImg.uploadedAt = new Date(uploadedImg.uploadedAt).toLocaleString()

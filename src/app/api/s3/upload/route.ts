@@ -22,6 +22,11 @@ export async function POST(req: NextRequest) {
     if (!contentType || !filename || !/^[a-zA-Z0-9]+$/.test(filename)) {
         return NextResponse.json({ error: 'Invalid content type or filename' }, { status: 400 })
     }
+    // The bucket serves objects inline with this type, so only passive media may be stored here.
+    // SVG and other markup types go through the API, which serves them sandboxed.
+    if (!/^(image|video|audio)\/[\w.+-]+$/i.test(contentType) || /svg|xml|html/i.test(contentType)) {
+        return NextResponse.json({ error: true, message: "This file type can't be uploaded to cloud storage" }, { status: 400 })
+    }
 
     const apiKey = req.headers.get('x-api-key');
 

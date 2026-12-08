@@ -646,8 +646,17 @@ export function PackPageClient() {
 
                             {/* Modal Content */}
                             <div className="flex-1 flex items-center justify-center p-6 overflow-auto">
-                                {isMediaPreviewable(previewFile.fileType) && (
-                                    previewFile.fileType.startsWith('image/') ? (
+                                {(isMediaPreviewable(previewFile.fileType) || isMp3(previewFile)) && (
+                                    isMp3(previewFile) ? (
+                                        <audio
+                                            src={getStorageUrl() + "/files/" + previewFile.uniqueId}
+                                            controls
+                                            preload="metadata"
+                                            className="w-full max-w-2xl"
+                                        >
+                                            Your browser does not support MP3 playback.
+                                        </audio>
+                                    ) : previewFile.fileType.startsWith('image/') ? (
                                         <img
                                             src={getStorageUrl() + "/files/" + previewFile.uniqueId}
                                             alt={previewFile.fileName}
@@ -665,15 +674,6 @@ export function PackPageClient() {
                                         >
                                             Your browser does not support the video tag.
                                         </video>
-                                    ) : isMp3(previewFile) ? (
-                                        <audio
-                                            src={getStorageUrl() + "/files/" + previewFile.uniqueId}
-                                            controls
-                                            preload="metadata"
-                                            className="w-full max-w-2xl"
-                                        >
-                                            Your browser does not support MP3 playback.
-                                        </audio>
                                     ) : null
                                 )}
 
@@ -697,7 +697,7 @@ export function PackPageClient() {
                                 )}
 
                                 {/* Fallback for unsupported preview */}
-                                {!isMediaPreviewable(previewFile.fileType) && !isPdfOrDoc(previewFile.fileType) && (
+                                {!isMediaPreviewable(previewFile.fileType) && !isMp3(previewFile) && !isPdfOrDoc(previewFile.fileType) && (
                                     <div className="text-center">
                                         <p className="text-gray-400 mb-4">Preview not available for this file type</p>
                                         <a

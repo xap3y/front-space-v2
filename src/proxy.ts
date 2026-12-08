@@ -46,7 +46,10 @@ async function authMiddleware(req: NextRequest, res: NextResponse) {
     const { decrypt } = await import("@/lib/crypto");
     const token = await decrypt(authCookie);
     if (!token) {
-        return NextResponse.redirect(new URL("/login?after=" + path, req.url));
+        // Malformed, or encrypted with a previous SECRET_KEY: drop it and sign in again.
+        const redirect = NextResponse.redirect(new URL("/login?after=" + path, req.url));
+        redirect.cookies.delete("auth_token");
+        return redirect;
     }
 
     let user: UserObj | null = null;

@@ -212,7 +212,7 @@ export async function getUserEmbedSettings(apiKey: string): Promise<EmbedSetting
     }
 }
 
-export async function uploadImage(formData: FormData, apiKey: string,  callServer: CallServer | null, onProgress?: (progress: number) => void, onSpeedChange?: (speed: number) => void): Promise<UploadedImage> {
+export async function uploadImage(formData: FormData, apiKey: string,  callServer: CallServer | null, onProgress?: (progress: number) => void, onSpeedChange?: (speed: number) => void, signal?: AbortSignal): Promise<UploadedImage> {
 
     console.log("Calling uploadImage with CS: " + callServer?.url || "DEFAULT")
 
@@ -225,6 +225,7 @@ export async function uploadImage(formData: FormData, apiKey: string,  callServe
                 'x-api-key': apiKey,
                 'Content-Type': 'multipart/form-data',
             },
+            signal,
             timeout: 0,
             onUploadProgress: (progressEvent) => {
                 const { loaded, total } = progressEvent
@@ -253,13 +254,14 @@ export async function uploadImage(formData: FormData, apiKey: string,  callServe
         console.log("Response data.message: ", response.data["message"]);
         return response.data["message"] as UploadedImage;
     } catch (error) {
+        if (signal?.aborted) throw error;
         await logToServer("Upload error: ", error)
         console.error('Upload error:', error);
         throw new Error(apiErrorMessage(error, "Failed to upload image"));
     }
 }
 
-export async function uploadImageBucket(formData: FormData, apiKey: string,  callServer: CallServer | null, onProgress?: (progress: number) => void, onSpeedChange?: (speed: number) => void): Promise<UploadedImage> {
+export async function uploadImageBucket(formData: FormData, apiKey: string,  callServer: CallServer | null, onProgress?: (progress: number) => void, onSpeedChange?: (speed: number) => void, signal?: AbortSignal): Promise<UploadedImage> {
 
     console.log("Calling uploadImageBucket");
 
@@ -269,12 +271,13 @@ export async function uploadImageBucket(formData: FormData, apiKey: string,  cal
 
     const type = file.name.split('.').pop()?.toLowerCase() || 'png';
 
-    const uid = generateRandomUniqueId();
+    const customUid = formData.get('uniqueId');
+    const uid = typeof customUid === 'string' && customUid ? customUid : generateRandomUniqueId();
 
     try {
         await axios.post(getApiUrl() + "/v1/limits/preflight", {
             type: "IMAGE", count: 1, bytes: file.size,
-        }, {headers: {'x-api-key': apiKey}});
+        }, {headers: {'x-api-key': apiKey}, signal});
 
         // STEP 1: Request a presigned URL from your backend
         const presignRes = await axios.post('/api/s3/upload', {
@@ -286,6 +289,7 @@ export async function uploadImageBucket(formData: FormData, apiKey: string,  cal
                 'x-api-key': apiKey,
                 'filename': uid,
             },
+            signal,
         })
 
         const uploadUrl = presignRes.data.url
@@ -297,6 +301,7 @@ export async function uploadImageBucket(formData: FormData, apiKey: string,  cal
             headers: {
                 'Content-Type': file.type,
             },
+            signal,
             onUploadProgress: (progressEvent) => {
                 const { loaded, total } = progressEvent
                 if (!total) return
@@ -323,11 +328,17 @@ export async function uploadImageBucket(formData: FormData, apiKey: string,  cal
         spaceFormData.append('source', "PORTAL");
         spaceFormData.append('size', file.size + "");
         spaceFormData.append("convertToH264", String(formData.get("convertToH264") === "true"));
+        // Same optional settings /v1/image/upload takes, so the R2 path doesn't drop them.
+        for (const field of ["password", "desc", "expiryDate"]) {
+            const value = formData.get(field);
+            if (typeof value === "string" && value) spaceFormData.append(field, value);
+        }
         const response = await axios.post(getApiUrl() + "/v1/image/register", spaceFormData, {
             headers: {
                 'x-api-key': apiKey,
                 'Content-Type': 'multipart/form-data',
             },
+            signal,
             timeout: 0
         });
 
@@ -336,6 +347,7 @@ export async function uploadImageBucket(formData: FormData, apiKey: string,  cal
         return response.data["message"] as UploadedImage;
 
     } catch (error) {
+        if (signal?.aborted) throw error;
         console.error('Upload to R2 failed:', error)
         throw new Error(apiErrorMessage(error, "Failed to upload image"));
     }

@@ -1,3 +1,16 @@
+08.12.2026 (1.20.2)
+
+  * Cookie `auth_token` vytváří server z údajů z API, takže ji už nejde podvrhnout; tajný klíč frontendu se do prohlížeče nedostane
+  * Poškozená nebo neplatná cookie `auth_token` přesměruje na přihlášení místo chyby 500 v `/home` a `/admin`
+  * HTML e-mailů v dočasné poště se zobrazuje v izolovaném rámu, takže nemůže měnit vzhled stránky ani spustit skript
+  * Nahrání obrázku přes R2 v `/a/image` zachová heslo, popis, expiraci i vlastní UID
+  * Tlačítko Cancel v `/a/image` nahrávání opravdu zastaví a obrázek se nezveřejní
+  * V `/files` jde nahrát i soubory bez typu (např. `.mkv`, `.7z` nebo soubory z Androidu)
+  * Vkládání souborů přes Ctrl+V v `/files` dodržuje limity packu a během nahrávání se ignoruje, takže už nevzniká druhý pack
+  * Náhled MP3 v packu souborů funguje
+  * Prohlížeč fotek v albu se po zavření během posunu znovu neotevře a po dokončení nahrávání neskočí na jinou fotku
+
+
 08.12.2026 (1.20.1)
 
   * Stránky na Androidu s automatickým překladem v Chrome už nepadají na bílou stránku (např. nahrávání v `/files` nebo otevření alba); web má vlastní přepínač jazyka, proto se automatický překlad vypíná

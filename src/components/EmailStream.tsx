@@ -5,7 +5,7 @@ import { NativeButton } from "@/components/ui/NativeButton";
 
 
 import { useEmailWebSocket } from '@/hooks/useEmailWebSocket';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { MdOutlineWifiOff, MdSignalCellularAlt, MdContentCopy, MdClose } from 'react-icons/md';
@@ -14,7 +14,6 @@ import { TempMail } from '@/hooks/useTempMail';
 // @ts-ignore
 import DOMPurify from 'dompurify';
 
-let purify: any = null;
 const SANITIZE_HTML = true;
 
 interface Props {
@@ -249,23 +248,54 @@ function InboxList({
 }
 
 // ============================================================================
+// EMAIL HTML FRAME
+// ============================================================================
+/**
+ * Renders a mail body in its own sandboxed document, so its styles can't restyle the page and no
+ * script in it can run. allow-same-origin (without allow-scripts) only lets us size the frame.
+ */
+function EmailHtmlFrame({ html }: { html: string }) {
+    const frameRef = useRef<HTMLIFrameElement>(null);
+    const [height, setHeight] = useState(300);
+    const srcDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">`
+        + `<style>body{margin:0;padding:16px;font:14px/1.5 system-ui,sans-serif;color:#111;background:#fff;word-wrap:break-word}img{max-width:100%;height:auto}</style>`
+        + `</head><body>${html}</body></html>`;
+
+    const resize = () => {
+        const doc = frameRef.current?.contentDocument;
+        if (doc?.documentElement) setHeight(Math.max(300, doc.documentElement.scrollHeight));
+    };
+
+    return (
+        <iframe
+            ref={frameRef}
+            title="Email content"
+            sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            referrerPolicy="no-referrer"
+            srcDoc={srcDoc}
+            onLoad={resize}
+            style={{ height }}
+            className="w-full rounded border border-white/10 bg-white"
+        />
+    );
+}
+
+// ============================================================================
 // MESSAGE DETAIL COMPONENT
 // ============================================================================
-function MessageDetail({ message, sanitizeHtml, onClose }: MessageDetailProps) {
+function MessageDetail({ message, onClose }: MessageDetailProps) {
     const { copy, copied } = useCopyToClipboard();
 
     const sanitizedHtml = useMemo(() => {
         const raw = message.html || message.content || message.text || '';
         if (!raw) return '';
-        if (sanitizeHtml && purify) {
-            return purify.sanitize(raw, {
-                USE_PROFILES: { html: true },
-                FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'link'],
-                FORBID_ATTR: ['onerror', 'onclick', 'onload', 'onmouseover'],
-            });
-        }
-        return raw;
-    }, [message.html, message.content, message.text, sanitizeHtml]);
+        // Never fall back to the raw HTML: the mail comes from an outside sender.
+        return DOMPurify.sanitize(raw, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'link', 'meta', 'base'],
+            FORBID_ATTR: ['onerror', 'onclick', 'onload', 'onmouseover'],
+        }) as string;
+    }, [message.html, message.content, message.text]);
 
     return (
         <div className="space-y-4">
@@ -318,10 +348,7 @@ function MessageDetail({ message, sanitizeHtml, onClose }: MessageDetailProps) {
             {/* MESSAGE CONTENT */}
             <div className="xl:px-5 xl:pb-5 px-5 pb-4">
                 {sanitizedHtml ? (
-                    <div
-                        className="w-full min-h-[300px] text-sm leading-relaxed bg-white/2.5 p-4 border border-white/10 rounded overflow-auto"
-                        dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
-                    />
+                    <EmailHtmlFrame html={sanitizedHtml} />
                 ) : (
                     <pre className="text-xs leading-relaxed whitespace-pre-wrap text-gray-300 bg-white/2.5 border border-white/10 rounded p-4 overflow-auto max-h-[600px] font-mono">
                         {message.text || message.content || '(empty body)'}
@@ -449,19 +476,6 @@ export function EmailStream({
     const [connectedAt, setConnectedAt] = useState<Date | undefined>(undefined);
     const isMdUp = useMediaQuery('(min-width: 1280px)');
     const [mobileMode, setMobileMode] = useState<'list' | 'detail'>('list');
-
-    // Initialize DOMPurify
-    useEffect(() => {
-        if (SANITIZE_HTML && typeof window !== 'undefined' && !purify) {
-            import('dompurify')
-                .then((mod) => {
-                    purify = mod.default;
-                })
-                .catch(() => {
-                    /* ignore */
-                });
-        }
-    }, []);
 
     // Handle disconnect
     useEffect(() => {

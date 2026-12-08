@@ -54,6 +54,9 @@ function parseHash(hash: string) {
     return null;
 }
 
+// Fixed widths: random ones differ between the server render and hydration.
+const SKELETON_LINE_WIDTHS = [62, 45, 78, 34, 71, 53, 40, 66, 79, 48, 57, 36, 74, 42, 68];
+
 export default function Page() {
     const { uid } = useParams();
     const [loading, setLoading] = useState(true);
@@ -301,7 +304,7 @@ export default function Page() {
                             {Array.from({ length: 15 }).map((_, i) => (
                                 <div key={i} className="flex gap-4">
                                     <div className="w-6 text-right text-zinc-750 select-none">{i + 1}</div>
-                                    <div className="h-4 bg-zinc-800 rounded" style={{ width: `${Math.floor(Math.random() * 50) + 30}%` }} />
+                                    <div className="h-4 bg-zinc-800 rounded" style={{ width: `${SKELETON_LINE_WIDTHS[i % SKELETON_LINE_WIDTHS.length]}%` }} />
                                 </div>
                             ))}
                         </div>

@@ -1,15 +1,13 @@
-// @lib/crypto.ts
-
-// Ensure the secret key is available
-// Convert the secret key to a CryptoKey
-
-
-import {getSecretKey} from "@/lib/serverFuncs";
+// Server-only: encrypts and decrypts the auth_token cookie that the proxy reads.
+// SECRET_KEY must never reach the browser, so nothing here may be exported as a Server Action
+// or imported from client components.
 
 async function getCryptoKey(): Promise<CryptoKey> {
-    const encoder = new TextEncoder();
-    const key = await getSecretKey()
-    const keyData = encoder.encode(key);
+    const key = process.env.SECRET_KEY;
+    if (!key) {
+        throw new Error("SECRET_KEY is not defined in environment variables.");
+    }
+    const keyData = new TextEncoder().encode(key);
     if (keyData.length !== 32) {
         throw new Error("SECRET_KEY must be a 32-character string.");
     }
@@ -22,50 +20,31 @@ async function getCryptoKey(): Promise<CryptoKey> {
     );
 }
 
-// Encrypt a message
 export async function encrypt(message: string): Promise<string> {
     const cryptoKey = await getCryptoKey();
-    const encoder = new TextEncoder();
-    const data = encoder.encode(message);
-
-    // Generate a random initialization vector (IV)
+    const data = new TextEncoder().encode(message);
     const iv = crypto.getRandomValues(new Uint8Array(16));
-    //console.log("IV length:", iv.length);
 
-    // Encrypt the data
-    const encrypted = await crypto.subtle.encrypt(
-        { name: "AES-CBC", iv },
-        cryptoKey,
-        data
-    );
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-CBC", iv }, cryptoKey, data);
 
-    // Combine the IV and encrypted data into a single buffer
+    // IV followed by the ciphertext, as base64
     const combined = new Uint8Array(iv.length + encrypted.byteLength);
     combined.set(iv);
     combined.set(new Uint8Array(encrypted), iv.length);
-
-    // Convert to a base64 string for easy storage/transmission
     return Buffer.from(combined).toString("base64");
 }
 
-// Decrypt a message
-export async function decrypt(encryptedMessage: string): Promise<string> {
-    const cryptoKey = await getCryptoKey();
-
-    // Convert the base64 string back to a Uint8Array
-    const combined = Buffer.from(encryptedMessage, "base64");
-    const iv = combined.slice(0, 16);
-    //console.log("IV length:", iv.length);
-    const encryptedData = combined.slice(16);
-
-    // Decrypt the data
-    const decrypted = await crypto.subtle.decrypt(
-        { name: "AES-CBC", iv },
-        cryptoKey,
-        encryptedData
-    );
-
-    // Convert the decrypted data back to a string
-    const decoder = new TextDecoder();
-    return decoder.decode(decrypted);
+/** Returns null for a cookie that is malformed or was encrypted with another key. */
+export async function decrypt(encryptedMessage: string): Promise<string | null> {
+    try {
+        const cryptoKey = await getCryptoKey();
+        const combined = Buffer.from(encryptedMessage, "base64");
+        if (combined.length <= 16) return null;
+        const iv = combined.subarray(0, 16);
+        const encryptedData = combined.subarray(16);
+        const decrypted = await crypto.subtle.decrypt({ name: "AES-CBC", iv }, cryptoKey, encryptedData);
+        return new TextDecoder().decode(decrypted);
+    } catch {
+        return null;
+    }
 }

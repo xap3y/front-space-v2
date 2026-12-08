@@ -52,6 +52,12 @@ export default function AlbumLightbox({items, index, onIndexChange, onClose, onD
 
     const width = () => viewport.current?.clientWidth ?? window.innerWidth;
 
+    // A slide finishing after the viewer closed would reopen it, so the timer dies with the viewer.
+    const slideTimer = useRef<number | null>(null);
+    useEffect(() => () => {
+        if (slideTimer.current !== null) window.clearTimeout(slideTimer.current);
+    }, []);
+
     const go = useCallback((delta: -1 | 1) => {
         if (animating) return;
         if ((delta < 0 && !hasPrevious) || (delta > 0 && !hasNext)) {
@@ -62,7 +68,8 @@ export default function AlbumLightbox({items, index, onIndexChange, onClose, onD
         setZoom(NO_ZOOM);
         setAnimating(true);
         setOffset({x: -delta * width(), y: 0});
-        window.setTimeout(() => {
+        slideTimer.current = window.setTimeout(() => {
+            slideTimer.current = null;
             setAnimating(false);
             setOffset({x: 0, y: 0});
             onIndexChange(index + delta);

@@ -5,8 +5,7 @@ import { NativeButton } from "@/components/ui/NativeButton";
 
 
 import { useEffect, useRef, useState } from "react";
-import { setCookie } from "cookies-next/client";
-import { encrypt } from "@/lib/crypto";
+import { issueLoginCookie } from "@/lib/authCookie";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import {FaKey, FaDiscord} from "react-icons/fa";
@@ -26,17 +25,11 @@ import {isValidEmail, toAsciiAlnumEmail, toAsciiAlnumPassword} from "@/lib/clien
 import {useTurnstile} from "react-turnstile";
 import {TurnstileWidget} from "@/components/TurnstileWidget";
 import {FaArrowRight, FaQrcode} from "react-icons/fa6";
-import type {UserObj} from "@/types/user";
 import QrLoginPanel from "./QrLoginPanel";
 
-async function setLoginCookie(user: UserObj) {
-    const token = await encrypt(JSON.stringify(user));
-    setCookie("auth_token", token, {
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 7,
-    });
+/** The session cookie was just set by the API; the frontend server builds auth_token from it. */
+async function setLoginCookie() {
+    if (!await issueLoginCookie()) throw new Error("Could not finish signing in. Please try again.");
 }
 
 export default function LoginPage() {
@@ -240,7 +233,7 @@ export default function LoginPage() {
                 return;
             }
 
-            await setLoginCookie(data.message);
+            await setLoginCookie();
 
             toast.update(toastId, { render: lang.pages.login.success, type: "success", isLoading: false, autoClose: 1000, closeOnClick: true})
             setLoading(true);
@@ -267,7 +260,7 @@ export default function LoginPage() {
             });
             const data = await response.json();
             if (!response.ok || data.error) throw new Error(data.message || "Invalid authentication or backup code");
-            await setLoginCookie(data.message);
+            await setLoginCookie();
             toast.update(toastId, {render: "Logged in successfully", type: "success", isLoading: false, autoClose: 1000});
             setLoading(true);
             setTimeout(finishLogin, 400);
@@ -289,7 +282,7 @@ export default function LoginPage() {
             <QrLoginPanel
                 onBack={() => setShowQrLogin(false)}
                 onSignedIn={async (account) => {
-                    await setLoginCookie(account);
+                    await setLoginCookie();
                     setLoading(true);
                     finishLogin();
                 }}

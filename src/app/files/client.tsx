@@ -194,6 +194,9 @@ export function FilesPageClient() {
             infoToast(`${validFiles.length} of ${files.length} files added`);
         }
     };
+    // The paste listener is registered once per API key, so it reads the latest queue and limits through this ref.
+    const addFilesToQueueRef = useRef(addFilesToQueue);
+    addFilesToQueueRef.current = addFilesToQueue;
 
     useEffect(() => {
         if (!loadingUser && user && !apiKey) {
@@ -270,6 +273,8 @@ export function FilesPageClient() {
             if (!isKeyValid || !apiKey) {
                 return;
             }
+            // Files pasted mid-upload would be left pending and start a second pack.
+            if (uploadingRef.current) return;
 
             if (!e.clipboardData || !e.clipboardData.items) return;
 
@@ -285,7 +290,7 @@ export function FilesPageClient() {
             }
 
             if (files.length > 0) {
-                addFilesToQueue(files);
+                addFilesToQueueRef.current(files);
                 okToast(`${files.length} file(s) pasted`);
             }
         };
@@ -415,7 +420,11 @@ export function FilesPageClient() {
                 filenameNew = uid + extension;
             }
 
-            const uploadUrl = await generatePresignedPutUrl(filenameNew, item.file.type, apiKey);
+            // Android pickers and unknown extensions give an empty type, and the API refuses types a browser
+            // would run (HTML, SVG, scripts); both are stored as plain downloads.
+            const contentType = !item.file.type || /html|xml|svg|javascript|ecmascript/i.test(item.file.type)
+                ? "application/octet-stream" : item.file.type;
+            const uploadUrl = await generatePresignedPutUrl(filenameNew, contentType, apiKey);
 
             if (uploadUrl.error || !uploadUrl.data || typeof uploadUrl.data !== "string") {
                 setUploadItems((prev) =>
@@ -434,7 +443,7 @@ export function FilesPageClient() {
 
             await axios.put(uploadUrl.data, item.file, {
                 headers: {
-                    "Content-Type": item.file.type,
+                    "Content-Type": contentType,
                 },
                 onUploadProgress: (progressEvent) => {
                     const { loaded, total } = progressEvent;
@@ -470,7 +479,7 @@ export function FilesPageClient() {
                 uniqueId: filenameNew,
                 fileName: filenameNew,
                 originalFileName: originalName, // ✅ Keep original fileName
-                fileType: item.file.type,
+                fileType: contentType,
                 size: item.file.size,
                 uploadedAt: new Date().toLocaleString(),
                 fileUrl,

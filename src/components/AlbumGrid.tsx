@@ -41,8 +41,17 @@ export function AlbumGrid({
 }: AlbumGridProps) {
     const groups: AlbumGridSection[] = sections ?? [{key: "all", header: null, items}];
     const viewable = groups.flatMap(group => group.items).filter(item => !item.locked);
-    const [active, setActive] = useState<number | null>(null);
+    // Tracked by id, not position: items added while the viewer is open (finished uploads) can land
+    // before the current one in the sorted list and would otherwise shift what is shown.
+    const [activeId, setActiveId] = useState<string | null>(null);
+    const lastIndex = useRef(0);
+    const foundIndex = activeId === null ? -1 : viewable.findIndex(item => item.uniqueId === activeId);
+    // When the open item was removed, stay open on its neighbour (the effect below adopts its id).
+    const active = activeId === null || viewable.length === 0 ? null
+        : foundIndex >= 0 ? foundIndex : Math.min(lastIndex.current, viewable.length - 1);
+    if (active !== null) lastIndex.current = active;
     const current = active === null ? null : viewable[active];
+    const setActive = (index: number | null) => setActiveId(index === null ? null : viewable[index]?.uniqueId ?? null);
     const onViewRef = useRef(onView);
     onViewRef.current = onView;
 
@@ -50,10 +59,11 @@ export function AlbumGrid({
         if (current) onViewRef.current?.(current);
     }, [current?.uniqueId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // Keep the viewer valid when items are removed while it is open.
+    // The open item was removed: show its neighbour, or close when nothing is left.
     useEffect(() => {
-        if (active !== null && active >= viewable.length) setActive(viewable.length ? viewable.length - 1 : null);
-    }, [active, viewable.length]);
+        if (activeId === null || foundIndex >= 0) return;
+        setActiveId(active === null ? null : viewable[active].uniqueId);
+    }, [activeId, foundIndex, active, viewable]);
 
     return (
         <>
