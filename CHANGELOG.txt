@@ -1,3 +1,8 @@
+08.12.2026 (1.20.4)
+
+  * Transcript reportu v `/mc/report` už nespadne na chybovou stránku, když embed obsahuje `_` nebo `*` (např. nick `_Ignac_`); text se zobrazí tak, jak je
+
+
 08.12.2026 (1.20.3)
 
   * Chráněné fotky a videa v cizím albu se zobrazují jen jako zámek bez odkazu, takže nejde zjistit jejich adresu

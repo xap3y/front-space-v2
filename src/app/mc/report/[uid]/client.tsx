@@ -26,6 +26,19 @@ const parseDiscordEmojis = (text: string) => {
         .replace(/<:([a-zA-Z0-9_]+):(\d+)>/g, '![$1](https://cdn.discordapp.com/emojis/$2.png?size=44)');
 };
 
+// date-fns `format` throws on an invalid date, which would crash the whole transcript
+const formatTimestamp = (timestamp: string | null | undefined, pattern: string) => {
+    const date = timestamp ? new Date(timestamp) : null;
+    return date && !Number.isNaN(date.getTime()) ? format(date, pattern) : '';
+};
+
+// embed-visualizer renders bold/italic as React 18 elements, which crash on React 19, so show `*` and `_` literally;
+// code spans render fine and would show the backslashes, so they stay as they are
+const escapeEmbedMarkdown = (text: string | null | undefined) =>
+    text
+        ? text.split(/(```[\s\S]*?```|`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/[\\*_]/g, '\\$&'))).join('')
+        : undefined;
+
 const markdownComponents = {
     p: ({ node, ...props }: any) => <span {...props} />,
     a: ({ node, ...props }: any) => <a {...props} className="text-[#00b0f4] hover:underline" target="_blank" />,
@@ -363,7 +376,7 @@ export default function ReportPageClient() {
 
         return sortedMessages.reduce((acc: DiscordMessage[], curr, index) => {
             const prev = sortedMessages[index - 1];
-            const isSameAuthor = prev && prev.author.username === curr.author.username;
+            const isSameAuthor = prev && prev.author?.username === curr.author?.username;
 
             // @ts-ignore
             curr.isCompact = isSameAuthor;
@@ -433,10 +446,10 @@ export default function ReportPageClient() {
                             {/* Avatar / Gutter */}
                             <div className="w-[50px] flex-shrink-0 cursor-pointer">
                                 {!m.isCompact ? (
-                                    <UserAvatar username={m.author.username} url={m.author.avatarUrl} />
+                                    <UserAvatar username={m.author?.username || 'Unknown'} url={m.author?.avatarUrl} />
                                 ) : (
                                     <div className="opacity-0 group-hover:opacity-100 text-[10px] text-zinc-500 text-right pr-3 pt-1">
-                                        {m.timestamp ? format(new Date(m.timestamp), 'h:mm aa') : ''}
+                                        {formatTimestamp(m.timestamp, 'h:mm aa')}
                                     </div>
                                 )}
                             </div>
@@ -447,10 +460,10 @@ export default function ReportPageClient() {
                                 {!m.isCompact && (
                                     <div className="flex items-center gap-2 pb-1">
                         <span className="cursor-pointer font-medium text-white hover:underline">
-                            {m.author.username}
+                            {m.author?.username || 'Unknown'}
                         </span>
                                         <span className="text-xs text-zinc-400 ml-1">
-                            {m.timestamp ? format(new Date(m.timestamp), "MM/dd/yyyy h:mm aa") : ''}
+                            {formatTimestamp(m.timestamp, "MM/dd/yyyy h:mm aa")}
                         </span>
                                     </div>
                                 )}
@@ -486,24 +499,27 @@ export default function ReportPageClient() {
                                 {(m.embeds || []).length > 0 && (
                                     <div className="space-embed-visualizer-scope grid max-w-[520px] gap-2 z-50">
                                         {(m.embeds || []).map((e: any, idx: number) => (
-                                            <EmbedVisualizer
+                                            <MarkdownErrorBoundary
                                                 key={`embed-${m.id}-${idx}`}
+                                                fallback={[e.title, e.description].filter(Boolean).join('\n') || 'Embed could not be displayed'}
+                                            >
+                                            <EmbedVisualizer
                                                 embed={{
                                                     embed: {
-                                                        title: e.title || undefined,
+                                                        title: escapeEmbedMarkdown(e.title),
                                                         timestamp: e.timestamp || undefined,
-                                                        description: e.description || undefined,
+                                                        description: escapeEmbedMarkdown(e.description),
                                                         url: e.url || undefined,
                                                         color: hexToInt(e.color == "#00ff00" ? "#4DD011" : e.color),
                                                         image: e.image ? { url: e.image.url } : undefined,
                                                         thumbnail: e.thumbnail ? { url: e.thumbnail.url } : undefined,
-                                                        author: e.author ? { name: e.author.username, url: e.author.url, icon_url: e.author.icon_url } : undefined,
-                                                        footer: e.footer ? { text: e.footer.text, icon_url: e.footer.icon_url } : undefined,
+                                                        author: e.author ? { name: escapeEmbedMarkdown(e.author.username), url: e.author.url, icon_url: e.author.icon_url } : undefined,
+                                                        footer: e.footer ? { text: escapeEmbedMarkdown(e.footer.text), icon_url: e.footer.icon_url } : undefined,
                                                         ...(e.fields
                                                             ? {
                                                                 fields: e.fields.map((f: any) => ({
-                                                                    name: f.name,
-                                                                    value: f.value,
+                                                                    name: escapeEmbedMarkdown(f.name) ?? '',
+                                                                    value: escapeEmbedMarkdown(f.value) ?? '',
                                                                     inline: f.inline || false,
                                                                 })),
                                                             }
@@ -511,6 +527,7 @@ export default function ReportPageClient() {
                                                     }
                                                 }}
                                             />
+                                            </MarkdownErrorBoundary>
                                         ))}
                                     </div>
                                 )}
