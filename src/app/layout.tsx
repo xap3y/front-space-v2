@@ -51,6 +51,9 @@ export const metadata: Metadata = {
         images: ["/og-image.png"],
     },
     creator: "XAP3Y",
+    // Automatic page translation (Chrome on Android) rewrites text nodes that React still owns,
+    // which crashes the page on the next update. The site has its own language switcher.
+    other: {google: "notranslate"},
 };
 
 export default function RootLayout({
@@ -59,7 +62,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en">
+        <html lang="en" translate="no" className="notranslate">
         <Head>
             <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
             <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>

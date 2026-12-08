@@ -1,3 +1,9 @@
+08.12.2026 (1.20.1)
+
+  * Stránky na Androidu s automatickým překladem v Chrome už nepadají na bílou stránku (např. nahrávání v `/files` nebo otevření alba); web má vlastní přepínač jazyka, proto se automatický překlad vypíná
+  * Při nečekané chybě se místo holé bílé stránky ukáže chybová stránka v designu webu s tlačítky Try again a Home
+
+
 07.12.2026 (1.20.0)
 
   + Fotky a videa v albu jsou rozdělené po rocích a měsících jako v knihovně fotek na iPhonu; název měsíce zůstává při posouvání nahoře a prohlížeč fotek jde projíždět napříč celým albem
