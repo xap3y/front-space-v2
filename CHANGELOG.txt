@@ -1,3 +1,8 @@
+08.12.2026 (1.20.5)
+
+  + Nahrávání do cloudu, přehrávání videí z R2 a stahování PDF z MUNI používají složku bucketu podle `S3_KEY_PREFIX` stejně jako backend
+
+
 08.12.2026 (1.20.4)
 
   * Transcript reportu v `/mc/report` už nespadne na chybovou stránku, když embed obsahuje `_` nebo `*` (např. nick `_Ignac_`); text se zobrazí tak, jak je

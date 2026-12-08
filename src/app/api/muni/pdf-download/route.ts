@@ -1,4 +1,5 @@
 import {NextRequest} from "next/server";
+import {storageKey} from "@/lib/storageKey";
 
 const R2_ORIGIN = "https://r2.xap3y.eu";
 
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
         return Response.json({error: "The PDF link is invalid."}, {status: 400});
     }
 
-    if (pdfUrl.origin !== R2_ORIGIN || !pdfUrl.pathname.startsWith("/muni/")) {
+    if (pdfUrl.origin !== R2_ORIGIN || !pdfUrl.pathname.startsWith(`/${storageKey("muni/")}`)) {
         return Response.json({error: "Only MUNI PDFs stored in R2 can be downloaded."}, {status: 403});
     }
 

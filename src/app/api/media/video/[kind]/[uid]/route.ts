@@ -1,5 +1,6 @@
 import {GetObjectCommand, HeadObjectCommand, S3Client} from "@aws-sdk/client-s3";
 import {NextRequest} from "next/server";
+import {storageKey} from "@/lib/storageKey";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ async function resolveObject(context: RouteContext) {
     const {kind, uid} = await context.params;
     if (!["media", "files"].includes(kind) || !/^[A-Za-z0-9._-]+$/.test(uid)) throw new Error("INVALID_PATH");
     if (!process.env.S3_ENDPOINT || !process.env.S3_ACCESS_KEY || !process.env.S3_SECRET_KEY || !process.env.S3_BUCKET_NAME) throw new Error("NOT_CONFIGURED");
-    return {Bucket: process.env.S3_BUCKET_NAME, Key: `${kind}/${uid}`};
+    return {Bucket: process.env.S3_BUCKET_NAME, Key: storageKey(`${kind}/${uid}`)};
 }
 
 function errorResponse(error: unknown) {
