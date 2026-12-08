@@ -86,7 +86,6 @@ export default function McReportsAdmin({ initialData, initialError = "" }: { ini
     const [openServer, setOpenServer] = useState<string | null>(null);
 
     // Reveal sensitive data
-    const [revealPassword, setRevealPassword] = useState<Record<string, boolean>>({});
     const [revealApiKey, setRevealApiKey] = useState<Record<string, boolean>>({});
 
     // Paused state (local tracking)
@@ -331,7 +330,6 @@ export default function McReportsAdmin({ initialData, initialError = "" }: { ini
                 <div className="mt-2 grid gap-3">
                     {pageServers.map((server) => {
                         const isOpen = openServer === server.serverName;
-                        const passwordShown = revealPassword[server.serverName] ?? false;
                         const apiKeyShown = revealApiKey[server.serverName] ?? false;
                         const isPaused = pausedServers[server.serverName] ?? server.paused;
                         const isLoading = loadingServers[server.serverName] ?? false;
@@ -477,38 +475,8 @@ export default function McReportsAdmin({ initialData, initialError = "" }: { ini
                                             <div className="mt-3 space-y-3">
                                                 <div>
                                                     <div className="text-xs text-gray-500 mb-1">Password</div>
-                                                    <div className="flex items-center gap-1.5">
-                                                        <div
-                                                            className={`text-sm break-words flex-1 ${
-                                                                passwordShown
-                                                                    ? "text-gray-100"
-                                                                    : "text-gray-300 blur-sm select-none"
-                                                            }`}
-                                                        >
-                                                            {passwordShown ? server.password : maskSensitive(server.password)}
-                                                        </div>
-                                                        <NativeButton
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                setRevealPassword((prev) => ({
-                                                                    ...prev,
-                                                                    [server.serverName]: !prev[server.serverName],
-                                                                }));
-                                                            }}
-                                                            className="text-gray-400 hover:text-white transition flex-shrink-0"
-                                                            aria-label={passwordShown ? "Hide password" : "Show password"}
-                                                        >
-                                                            {passwordShown ? <FaEyeSlash size={12} /> : <FaEye size={12} />}
-                                                        </NativeButton>
-                                                        {passwordShown && (
-                                                            <NativeButton
-                                                                onClick={() => copyToClipboard(server.password)}
-                                                                className="text-gray-400 hover:text-white transition flex-shrink-0"
-                                                                title="Copy"
-                                                            >
-                                                                <FaRegCopy size={12} />
-                                                            </NativeButton>
-                                                        )}
+                                                    <div className="text-sm text-gray-400">
+                                                        Stored as a hash – it can be changed with Update password, not viewed.
                                                     </div>
                                                 </div>
 
@@ -566,7 +534,7 @@ export default function McReportsAdmin({ initialData, initialError = "" }: { ini
                                                 </ActionButton>
                                                 <ActionButton
                                                     onClick={() =>
-                                                        openModal("password", server.serverName, server.password)
+                                                        openModal("password", server.serverName, "")
                                                     }
                                                     disabled={isLoading}
                                                 >

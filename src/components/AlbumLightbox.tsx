@@ -278,7 +278,7 @@ export default function AlbumLightbox({items, index, onIndexChange, onClose, onD
                             <ToolbarButton label="Download original" onClick={() => onDownload(current)}><FaDownload/></ToolbarButton>
                         )}
                         {current.source === "GALLERY" && current.portalUrl && (
-                            <ToolbarButton label="Open media page" onClick={() => window.open(current.portalUrl, "_blank", "noopener")}>
+                            <ToolbarButton label="Open media page" onClick={() => window.open(current.portalUrl ?? undefined, "_blank", "noopener")}>
                                 <FaExternalLinkAlt/>
                             </ToolbarButton>
                         )}

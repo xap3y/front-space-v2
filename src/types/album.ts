@@ -33,7 +33,7 @@ export type AlbumItem = {
     size: number;
     uploadedAt: string;
     locked: boolean;
-    portalUrl: string;
+    portalUrl: string | null;
     rawUrl: string;
     shortUrl?: string | null;
     posterUrl?: string | null;

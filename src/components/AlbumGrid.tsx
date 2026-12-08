@@ -74,11 +74,19 @@ export function AlbumGrid({
                         {group.items.map(item => (
                             <li key={item.uniqueId} className="group relative aspect-square overflow-hidden bg-zinc-900 sm:rounded-sm">
                                 {item.locked ? (
-                                    <a href={item.portalUrl} target="_blank" rel="noreferrer"
-                                       className="flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center text-[11px] text-zinc-500 hover:text-zinc-200">
-                                        <FaLock className="h-5 w-5 text-amber-300"/>
-                                        Protected · open to unlock
-                                    </a>
+                                    // Visitors get no link for a locked item (the API leaves it out), only the owner does.
+                                    item.portalUrl ? (
+                                        <a href={item.portalUrl} target="_blank" rel="noreferrer"
+                                           className="flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center text-[11px] text-zinc-500 hover:text-zinc-200">
+                                            <FaLock className="h-5 w-5 text-amber-300"/>
+                                            Protected · open to unlock
+                                        </a>
+                                    ) : (
+                                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center text-[11px] text-zinc-500">
+                                            <FaLock className="h-5 w-5 text-amber-300"/>
+                                            Protected
+                                        </div>
+                                    )
                                 ) : (
                                     <button type="button" aria-label={`View ${item.originalName || item.description || item.uniqueId}`}
                                             onClick={() => setActive(viewable.indexOf(item))}

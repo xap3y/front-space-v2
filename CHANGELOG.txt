@@ -1,3 +1,9 @@
+08.12.2026 (1.20.3)
+
+  * Chráněné fotky a videa v cizím albu se zobrazují jen jako zámek bez odkazu, takže nejde zjistit jejich adresu
+  * Správa MC report serverů v `/admin/mc-reports` už nezobrazuje heslo serveru, jde ho jen změnit
+
+
 08.12.2026 (1.20.2)
 
   * Cookie `auth_token` vytváří server z údajů z API, takže ji už nejde podvrhnout; tajný klíč frontendu se do prohlížeče nedostane
